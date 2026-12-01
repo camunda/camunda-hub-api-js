@@ -1,6 +1,6 @@
 {
-  "schemaVersion": "2.0.0",
-  "specHash": "sha256:a5c2c435ba764d56a5f2452800ce6aa4646f2be9ba5e6cb39a8eb4313e987804",
+  "schemaVersion": "2.1.0",
+  "specHash": "sha256:8ff6d15d7a688acc17fa54a6bbf0dda72a4047fd31135dce8bbf7d02f8bc2b7b",
   "semanticKeys": [
     {
       "name": "CatalogAssetKey",
@@ -339,13 +339,32 @@
       "queryParams": [],
       "requestBodyUnionRefs": [],
       "optionalTenantIdInBody": false,
+      "optionalTenantIdInBodyVariants": [],
+      "optionalTenantIdsInBody": false,
       "sourceFile": "clusters.yaml",
       "requestBodyContentTypes": [],
       "successResponseSchemaRef": "ClusterListResult",
       "successStatus": 200,
       "vendorExtensions": {
+        "x-cli": {
+          "command": [
+            "cluster-registrations",
+            "list"
+          ]
+        },
         "x-availability": "sm",
         "x-added-in-version": "8.10"
+      },
+      "cli": {
+        "resource": "cluster-registrations",
+        "verb": "list",
+        "command": [
+          "cluster-registrations",
+          "list"
+        ],
+        "aliases": [],
+        "audience": "public",
+        "positional": []
       }
     },
     {
@@ -365,6 +384,8 @@
       "queryParams": [],
       "requestBodyUnionRefs": [],
       "optionalTenantIdInBody": false,
+      "optionalTenantIdInBodyVariants": [],
+      "optionalTenantIdsInBody": false,
       "sourceFile": "clusters.yaml",
       "requestBodyContentTypes": [
         "application/json"
@@ -374,6 +395,17 @@
       "vendorExtensions": {
         "x-availability": "sm",
         "x-added-in-version": "8.10"
+      },
+      "cli": {
+        "resource": "cluster-registration",
+        "verb": "create",
+        "command": [
+          "cluster-registration",
+          "create"
+        ],
+        "aliases": [],
+        "audience": "public",
+        "positional": []
       }
     },
     {
@@ -406,6 +438,8 @@
       ],
       "requestBodyUnionRefs": [],
       "optionalTenantIdInBody": false,
+      "optionalTenantIdInBodyVariants": [],
+      "optionalTenantIdsInBody": false,
       "sourceFile": "clusters.yaml",
       "requestBodyContentTypes": [],
       "successResponseSchemaRef": "UsageMetricsResult",
@@ -413,6 +447,17 @@
       "vendorExtensions": {
         "x-availability": "sm",
         "x-added-in-version": "8.10"
+      },
+      "cli": {
+        "resource": "cluster-usage-metrics",
+        "verb": "get",
+        "command": [
+          "cluster-usage-metrics",
+          "get"
+        ],
+        "aliases": [],
+        "audience": "public",
+        "positional": []
       }
     },
     {
@@ -434,12 +479,27 @@
       "queryParams": [],
       "requestBodyUnionRefs": [],
       "optionalTenantIdInBody": false,
+      "optionalTenantIdInBodyVariants": [],
+      "optionalTenantIdsInBody": false,
       "sourceFile": "clusters.yaml",
       "requestBodyContentTypes": [],
       "successStatus": 204,
       "vendorExtensions": {
         "x-availability": "sm",
         "x-added-in-version": "8.10"
+      },
+      "cli": {
+        "resource": "cluster-registration",
+        "verb": "remove",
+        "command": [
+          "cluster-registration",
+          "remove"
+        ],
+        "aliases": [],
+        "audience": "public",
+        "positional": [
+          "clusterId"
+        ]
       }
     },
     {
@@ -459,12 +519,31 @@
       "queryParams": [],
       "requestBodyUnionRefs": [],
       "optionalTenantIdInBody": false,
+      "optionalTenantIdInBodyVariants": [],
+      "optionalTenantIdsInBody": false,
       "sourceFile": "environments.yaml",
       "requestBodyContentTypes": [],
       "successResponseSchemaRef": "EnvironmentListResult",
       "successStatus": 200,
       "vendorExtensions": {
+        "x-cli": {
+          "command": [
+            "environments",
+            "list"
+          ]
+        },
         "x-added-in-version": "8.10"
+      },
+      "cli": {
+        "resource": "environments",
+        "verb": "list",
+        "command": [
+          "environments",
+          "list"
+        ],
+        "aliases": [],
+        "audience": "public",
+        "positional": []
       }
     },
     {
@@ -486,11 +565,19 @@
       "queryParams": [],
       "requestBodyUnionRefs": [],
       "optionalTenantIdInBody": false,
+      "optionalTenantIdInBodyVariants": [],
+      "optionalTenantIdsInBody": false,
       "sourceFile": "environments.yaml",
       "requestBodyContentTypes": [],
       "successResponseSchemaRef": "EnvironmentListResult",
       "successStatus": 200,
       "vendorExtensions": {
+        "x-cli": {
+          "command": [
+            "workspace-environments",
+            "list"
+          ]
+        },
         "x-added-in-version": "8.10",
         "x-semantic-requires": {
           "kind": "Workspace",
@@ -501,6 +588,19 @@
             }
           }
         }
+      },
+      "cli": {
+        "resource": "workspace-environments",
+        "verb": "list",
+        "command": [
+          "workspace-environments",
+          "list"
+        ],
+        "aliases": [],
+        "audience": "public",
+        "positional": [
+          "workspaceKey"
+        ]
       }
     },
     {
@@ -522,6 +622,8 @@
       "queryParams": [],
       "requestBodyUnionRefs": [],
       "optionalTenantIdInBody": false,
+      "optionalTenantIdInBodyVariants": [],
+      "optionalTenantIdsInBody": false,
       "sourceFile": "environments.yaml",
       "requestBodyContentTypes": [
         "application/json"
@@ -540,6 +642,19 @@
             }
           }
         }
+      },
+      "cli": {
+        "resource": "workspace-environments",
+        "verb": "replace",
+        "command": [
+          "workspace-environments",
+          "replace"
+        ],
+        "aliases": [],
+        "audience": "public",
+        "positional": [
+          "workspaceKey"
+        ]
       }
     },
     {
@@ -561,11 +676,19 @@
       "queryParams": [],
       "requestBodyUnionRefs": [],
       "optionalTenantIdInBody": false,
+      "optionalTenantIdInBodyVariants": [],
+      "optionalTenantIdsInBody": false,
       "sourceFile": "environments.yaml",
       "requestBodyContentTypes": [],
       "successResponseSchemaRef": "EnvironmentListResult",
       "successStatus": 200,
       "vendorExtensions": {
+        "x-cli": {
+          "command": [
+            "project-environments",
+            "list"
+          ]
+        },
         "x-added-in-version": "8.10",
         "x-semantic-requires": {
           "kind": "Project",
@@ -576,6 +699,19 @@
             }
           }
         }
+      },
+      "cli": {
+        "resource": "project-environments",
+        "verb": "list",
+        "command": [
+          "project-environments",
+          "list"
+        ],
+        "aliases": [],
+        "audience": "public",
+        "positional": [
+          "projectKey"
+        ]
       }
     },
     {
@@ -595,6 +731,8 @@
       "queryParams": [],
       "requestBodyUnionRefs": [],
       "optionalTenantIdInBody": false,
+      "optionalTenantIdInBodyVariants": [],
+      "optionalTenantIdsInBody": false,
       "sourceFile": "catalog.yaml",
       "requestBodyContentTypes": [
         "multipart/form-data"
@@ -603,6 +741,17 @@
       "successStatus": 204,
       "vendorExtensions": {
         "x-added-in-version": "8.10"
+      },
+      "cli": {
+        "resource": "catalog-assets",
+        "verb": "ingest",
+        "command": [
+          "catalog-assets",
+          "ingest"
+        ],
+        "aliases": [],
+        "audience": "public",
+        "positional": []
       }
     },
     {
@@ -624,11 +773,26 @@
       "queryParams": [],
       "requestBodyUnionRefs": [],
       "optionalTenantIdInBody": false,
+      "optionalTenantIdInBodyVariants": [],
+      "optionalTenantIdsInBody": false,
       "sourceFile": "catalog.yaml",
       "requestBodyContentTypes": [],
       "successStatus": 204,
       "vendorExtensions": {
         "x-added-in-version": "8.10"
+      },
+      "cli": {
+        "resource": "catalog-asset",
+        "verb": "delete",
+        "command": [
+          "catalog-asset",
+          "delete"
+        ],
+        "aliases": [],
+        "audience": "public",
+        "positional": [
+          "assetKey"
+        ]
       }
     },
     {
@@ -648,6 +812,8 @@
       "queryParams": [],
       "requestBodyUnionRefs": [],
       "optionalTenantIdInBody": false,
+      "optionalTenantIdInBodyVariants": [],
+      "optionalTenantIdsInBody": false,
       "sourceFile": "catalog.yaml",
       "requestBodyContentTypes": [
         "application/json"
@@ -657,6 +823,17 @@
       "successStatus": 200,
       "vendorExtensions": {
         "x-added-in-version": "8.10"
+      },
+      "cli": {
+        "resource": "catalog-assets",
+        "verb": "search",
+        "command": [
+          "catalog-assets",
+          "search"
+        ],
+        "aliases": [],
+        "audience": "public",
+        "positional": []
       }
     },
     {
@@ -678,6 +855,8 @@
       "queryParams": [],
       "requestBodyUnionRefs": [],
       "optionalTenantIdInBody": false,
+      "optionalTenantIdInBodyVariants": [],
+      "optionalTenantIdsInBody": false,
       "sourceFile": "catalog.yaml",
       "requestBodyContentTypes": [
         "application/json"
@@ -687,6 +866,19 @@
       "successStatus": 200,
       "vendorExtensions": {
         "x-added-in-version": "8.10"
+      },
+      "cli": {
+        "resource": "catalog-asset-project-usages",
+        "verb": "search",
+        "command": [
+          "catalog-asset-project-usages",
+          "search"
+        ],
+        "aliases": [],
+        "audience": "public",
+        "positional": [
+          "assetKey"
+        ]
       }
     },
     {
@@ -708,6 +900,8 @@
       "queryParams": [],
       "requestBodyUnionRefs": [],
       "optionalTenantIdInBody": false,
+      "optionalTenantIdInBodyVariants": [],
+      "optionalTenantIdsInBody": false,
       "sourceFile": "catalog.yaml",
       "requestBodyContentTypes": [
         "application/json"
@@ -717,6 +911,19 @@
       "successStatus": 200,
       "vendorExtensions": {
         "x-added-in-version": "8.10"
+      },
+      "cli": {
+        "resource": "catalog-asset-file-usages",
+        "verb": "search",
+        "command": [
+          "catalog-asset-file-usages",
+          "search"
+        ],
+        "aliases": [],
+        "audience": "public",
+        "positional": [
+          "assetKey"
+        ]
       }
     },
     {
@@ -736,6 +943,8 @@
       "queryParams": [],
       "requestBodyUnionRefs": [],
       "optionalTenantIdInBody": false,
+      "optionalTenantIdInBodyVariants": [],
+      "optionalTenantIdsInBody": false,
       "sourceFile": "files.yaml",
       "requestBodyContentTypes": [
         "application/json"
@@ -749,6 +958,17 @@
           "fileKey",
           "revision"
         ]
+      },
+      "cli": {
+        "resource": "file",
+        "verb": "create",
+        "command": [
+          "file",
+          "create"
+        ],
+        "aliases": [],
+        "audience": "public",
+        "positional": []
       }
     },
     {
@@ -770,6 +990,8 @@
       "queryParams": [],
       "requestBodyUnionRefs": [],
       "optionalTenantIdInBody": false,
+      "optionalTenantIdInBodyVariants": [],
+      "optionalTenantIdsInBody": false,
       "sourceFile": "files.yaml",
       "requestBodyContentTypes": [],
       "successResponseSchemaRef": "FileResult",
@@ -785,6 +1007,19 @@
             }
           }
         }
+      },
+      "cli": {
+        "resource": "file",
+        "verb": "get",
+        "command": [
+          "file",
+          "get"
+        ],
+        "aliases": [],
+        "audience": "public",
+        "positional": [
+          "fileKey"
+        ]
       }
     },
     {
@@ -806,6 +1041,8 @@
       "queryParams": [],
       "requestBodyUnionRefs": [],
       "optionalTenantIdInBody": false,
+      "optionalTenantIdInBodyVariants": [],
+      "optionalTenantIdsInBody": false,
       "sourceFile": "files.yaml",
       "requestBodyContentTypes": [
         "application/json"
@@ -824,6 +1061,19 @@
             }
           }
         }
+      },
+      "cli": {
+        "resource": "file",
+        "verb": "update",
+        "command": [
+          "file",
+          "update"
+        ],
+        "aliases": [],
+        "audience": "public",
+        "positional": [
+          "fileKey"
+        ]
       }
     },
     {
@@ -845,6 +1095,8 @@
       "queryParams": [],
       "requestBodyUnionRefs": [],
       "optionalTenantIdInBody": false,
+      "optionalTenantIdInBodyVariants": [],
+      "optionalTenantIdsInBody": false,
       "sourceFile": "files.yaml",
       "requestBodyContentTypes": [],
       "successStatus": 204,
@@ -859,6 +1111,19 @@
             }
           }
         }
+      },
+      "cli": {
+        "resource": "file",
+        "verb": "delete",
+        "command": [
+          "file",
+          "delete"
+        ],
+        "aliases": [],
+        "audience": "public",
+        "positional": [
+          "fileKey"
+        ]
       }
     },
     {
@@ -880,11 +1145,32 @@
       "queryParams": [],
       "requestBodyUnionRefs": [],
       "optionalTenantIdInBody": false,
+      "optionalTenantIdInBodyVariants": [],
+      "optionalTenantIdsInBody": false,
       "sourceFile": "files.yaml",
       "requestBodyContentTypes": [],
       "successStatus": 204,
       "vendorExtensions": {
+        "x-cli": {
+          "command": [
+            "file",
+            "delete-permanently"
+          ]
+        },
         "x-added-in-version": "8.10"
+      },
+      "cli": {
+        "resource": "file",
+        "verb": "delete-permanently",
+        "command": [
+          "file",
+          "delete-permanently"
+        ],
+        "aliases": [],
+        "audience": "public",
+        "positional": [
+          "fileKey"
+        ]
       }
     },
     {
@@ -904,6 +1190,8 @@
       "queryParams": [],
       "requestBodyUnionRefs": [],
       "optionalTenantIdInBody": false,
+      "optionalTenantIdInBodyVariants": [],
+      "optionalTenantIdsInBody": false,
       "sourceFile": "files.yaml",
       "requestBodyContentTypes": [
         "application/json"
@@ -913,6 +1201,17 @@
       "successStatus": 200,
       "vendorExtensions": {
         "x-added-in-version": "8.10"
+      },
+      "cli": {
+        "resource": "files",
+        "verb": "search",
+        "command": [
+          "files",
+          "search"
+        ],
+        "aliases": [],
+        "audience": "public",
+        "positional": []
       }
     },
     {
@@ -932,6 +1231,8 @@
       "queryParams": [],
       "requestBodyUnionRefs": [],
       "optionalTenantIdInBody": false,
+      "optionalTenantIdInBodyVariants": [],
+      "optionalTenantIdsInBody": false,
       "sourceFile": "files.yaml",
       "requestBodyContentTypes": [
         "application/json"
@@ -941,6 +1242,17 @@
       "successStatus": 200,
       "vendorExtensions": {
         "x-added-in-version": "8.10"
+      },
+      "cli": {
+        "resource": "recently-deleted-files",
+        "verb": "search",
+        "command": [
+          "recently-deleted-files",
+          "search"
+        ],
+        "aliases": [],
+        "audience": "public",
+        "positional": []
       }
     },
     {
@@ -962,6 +1274,8 @@
       "queryParams": [],
       "requestBodyUnionRefs": [],
       "optionalTenantIdInBody": false,
+      "optionalTenantIdInBodyVariants": [],
+      "optionalTenantIdsInBody": false,
       "sourceFile": "files.yaml",
       "requestBodyContentTypes": [],
       "successResponseSchemaRef": "FileResult",
@@ -977,6 +1291,19 @@
             }
           }
         }
+      },
+      "cli": {
+        "resource": "file",
+        "verb": "restore",
+        "command": [
+          "file",
+          "restore"
+        ],
+        "aliases": [],
+        "audience": "public",
+        "positional": [
+          "fileKey"
+        ]
       }
     },
     {
@@ -998,11 +1325,26 @@
       "queryParams": [],
       "requestBodyUnionRefs": [],
       "optionalTenantIdInBody": false,
+      "optionalTenantIdInBodyVariants": [],
+      "optionalTenantIdsInBody": false,
       "sourceFile": "files.yaml",
       "requestBodyContentTypes": [],
       "successStatus": 204,
       "vendorExtensions": {
         "x-added-in-version": "8.10"
+      },
+      "cli": {
+        "resource": "file",
+        "verb": "purge",
+        "command": [
+          "file",
+          "purge"
+        ],
+        "aliases": [],
+        "audience": "public",
+        "positional": [
+          "fileKey"
+        ]
       }
     },
     {
@@ -1022,6 +1364,8 @@
       "queryParams": [],
       "requestBodyUnionRefs": [],
       "optionalTenantIdInBody": false,
+      "optionalTenantIdInBodyVariants": [],
+      "optionalTenantIdsInBody": false,
       "sourceFile": "folders.yaml",
       "requestBodyContentTypes": [
         "application/json"
@@ -1034,6 +1378,17 @@
         "x-semantic-provider": [
           "folderKey"
         ]
+      },
+      "cli": {
+        "resource": "folder",
+        "verb": "create",
+        "command": [
+          "folder",
+          "create"
+        ],
+        "aliases": [],
+        "audience": "public",
+        "positional": []
       }
     },
     {
@@ -1055,6 +1410,8 @@
       "queryParams": [],
       "requestBodyUnionRefs": [],
       "optionalTenantIdInBody": false,
+      "optionalTenantIdInBodyVariants": [],
+      "optionalTenantIdsInBody": false,
       "sourceFile": "folders.yaml",
       "requestBodyContentTypes": [],
       "successResponseSchemaRef": "FolderDetailResult",
@@ -1070,6 +1427,19 @@
             }
           }
         }
+      },
+      "cli": {
+        "resource": "folder",
+        "verb": "get",
+        "command": [
+          "folder",
+          "get"
+        ],
+        "aliases": [],
+        "audience": "public",
+        "positional": [
+          "folderKey"
+        ]
       }
     },
     {
@@ -1091,6 +1461,8 @@
       "queryParams": [],
       "requestBodyUnionRefs": [],
       "optionalTenantIdInBody": false,
+      "optionalTenantIdInBodyVariants": [],
+      "optionalTenantIdsInBody": false,
       "sourceFile": "folders.yaml",
       "requestBodyContentTypes": [
         "application/json"
@@ -1109,6 +1481,19 @@
             }
           }
         }
+      },
+      "cli": {
+        "resource": "folder",
+        "verb": "update",
+        "command": [
+          "folder",
+          "update"
+        ],
+        "aliases": [],
+        "audience": "public",
+        "positional": [
+          "folderKey"
+        ]
       }
     },
     {
@@ -1130,6 +1515,8 @@
       "queryParams": [],
       "requestBodyUnionRefs": [],
       "optionalTenantIdInBody": false,
+      "optionalTenantIdInBodyVariants": [],
+      "optionalTenantIdsInBody": false,
       "sourceFile": "folders.yaml",
       "requestBodyContentTypes": [],
       "successStatus": 204,
@@ -1144,6 +1531,19 @@
             }
           }
         }
+      },
+      "cli": {
+        "resource": "folder",
+        "verb": "delete",
+        "command": [
+          "folder",
+          "delete"
+        ],
+        "aliases": [],
+        "audience": "public",
+        "positional": [
+          "folderKey"
+        ]
       }
     },
     {
@@ -1165,11 +1565,32 @@
       "queryParams": [],
       "requestBodyUnionRefs": [],
       "optionalTenantIdInBody": false,
+      "optionalTenantIdInBodyVariants": [],
+      "optionalTenantIdsInBody": false,
       "sourceFile": "folders.yaml",
       "requestBodyContentTypes": [],
       "successStatus": 204,
       "vendorExtensions": {
+        "x-cli": {
+          "command": [
+            "folder",
+            "delete-permanently"
+          ]
+        },
         "x-added-in-version": "8.10"
+      },
+      "cli": {
+        "resource": "folder",
+        "verb": "delete-permanently",
+        "command": [
+          "folder",
+          "delete-permanently"
+        ],
+        "aliases": [],
+        "audience": "public",
+        "positional": [
+          "folderKey"
+        ]
       }
     },
     {
@@ -1189,6 +1610,8 @@
       "queryParams": [],
       "requestBodyUnionRefs": [],
       "optionalTenantIdInBody": false,
+      "optionalTenantIdInBodyVariants": [],
+      "optionalTenantIdsInBody": false,
       "sourceFile": "folders.yaml",
       "requestBodyContentTypes": [
         "application/json"
@@ -1198,6 +1621,17 @@
       "successStatus": 200,
       "vendorExtensions": {
         "x-added-in-version": "8.10"
+      },
+      "cli": {
+        "resource": "recently-deleted-folders",
+        "verb": "search",
+        "command": [
+          "recently-deleted-folders",
+          "search"
+        ],
+        "aliases": [],
+        "audience": "public",
+        "positional": []
       }
     },
     {
@@ -1219,6 +1653,8 @@
       "queryParams": [],
       "requestBodyUnionRefs": [],
       "optionalTenantIdInBody": false,
+      "optionalTenantIdInBodyVariants": [],
+      "optionalTenantIdsInBody": false,
       "sourceFile": "folders.yaml",
       "requestBodyContentTypes": [],
       "successResponseSchemaRef": "FolderResult",
@@ -1234,6 +1670,19 @@
             }
           }
         }
+      },
+      "cli": {
+        "resource": "folder",
+        "verb": "restore",
+        "command": [
+          "folder",
+          "restore"
+        ],
+        "aliases": [],
+        "audience": "public",
+        "positional": [
+          "folderKey"
+        ]
       }
     },
     {
@@ -1253,12 +1702,25 @@
       "queryParams": [],
       "requestBodyUnionRefs": [],
       "optionalTenantIdInBody": false,
+      "optionalTenantIdInBodyVariants": [],
+      "optionalTenantIdsInBody": false,
       "sourceFile": "info.yaml",
       "requestBodyContentTypes": [],
       "successResponseSchemaRef": "InfoResult",
       "successStatus": 200,
       "vendorExtensions": {
         "x-added-in-version": "8.10"
+      },
+      "cli": {
+        "resource": "info",
+        "verb": "get",
+        "command": [
+          "info",
+          "get"
+        ],
+        "aliases": [],
+        "audience": "public",
+        "positional": []
       }
     },
     {
@@ -1278,6 +1740,8 @@
       "queryParams": [],
       "requestBodyUnionRefs": [],
       "optionalTenantIdInBody": false,
+      "optionalTenantIdInBodyVariants": [],
+      "optionalTenantIdsInBody": false,
       "sourceFile": "projects.yaml",
       "requestBodyContentTypes": [
         "application/json"
@@ -1290,6 +1754,17 @@
         "x-semantic-provider": [
           "projectKey"
         ]
+      },
+      "cli": {
+        "resource": "project",
+        "verb": "create",
+        "command": [
+          "project",
+          "create"
+        ],
+        "aliases": [],
+        "audience": "public",
+        "positional": []
       }
     },
     {
@@ -1311,6 +1786,8 @@
       "queryParams": [],
       "requestBodyUnionRefs": [],
       "optionalTenantIdInBody": false,
+      "optionalTenantIdInBodyVariants": [],
+      "optionalTenantIdsInBody": false,
       "sourceFile": "projects.yaml",
       "requestBodyContentTypes": [],
       "successResponseSchemaRef": "ProjectDetailResult",
@@ -1326,6 +1803,19 @@
             }
           }
         }
+      },
+      "cli": {
+        "resource": "project",
+        "verb": "get",
+        "command": [
+          "project",
+          "get"
+        ],
+        "aliases": [],
+        "audience": "public",
+        "positional": [
+          "projectKey"
+        ]
       }
     },
     {
@@ -1347,6 +1837,8 @@
       "queryParams": [],
       "requestBodyUnionRefs": [],
       "optionalTenantIdInBody": false,
+      "optionalTenantIdInBodyVariants": [],
+      "optionalTenantIdsInBody": false,
       "sourceFile": "projects.yaml",
       "requestBodyContentTypes": [
         "application/json"
@@ -1365,6 +1857,19 @@
             }
           }
         }
+      },
+      "cli": {
+        "resource": "project",
+        "verb": "update",
+        "command": [
+          "project",
+          "update"
+        ],
+        "aliases": [],
+        "audience": "public",
+        "positional": [
+          "projectKey"
+        ]
       }
     },
     {
@@ -1386,6 +1891,8 @@
       "queryParams": [],
       "requestBodyUnionRefs": [],
       "optionalTenantIdInBody": false,
+      "optionalTenantIdInBodyVariants": [],
+      "optionalTenantIdsInBody": false,
       "sourceFile": "projects.yaml",
       "requestBodyContentTypes": [],
       "successStatus": 204,
@@ -1400,6 +1907,19 @@
             }
           }
         }
+      },
+      "cli": {
+        "resource": "project",
+        "verb": "delete",
+        "command": [
+          "project",
+          "delete"
+        ],
+        "aliases": [],
+        "audience": "public",
+        "positional": [
+          "projectKey"
+        ]
       }
     },
     {
@@ -1421,11 +1941,32 @@
       "queryParams": [],
       "requestBodyUnionRefs": [],
       "optionalTenantIdInBody": false,
+      "optionalTenantIdInBodyVariants": [],
+      "optionalTenantIdsInBody": false,
       "sourceFile": "projects.yaml",
       "requestBodyContentTypes": [],
       "successStatus": 204,
       "vendorExtensions": {
+        "x-cli": {
+          "command": [
+            "project",
+            "delete-permanently"
+          ]
+        },
         "x-added-in-version": "8.10"
+      },
+      "cli": {
+        "resource": "project",
+        "verb": "delete-permanently",
+        "command": [
+          "project",
+          "delete-permanently"
+        ],
+        "aliases": [],
+        "audience": "public",
+        "positional": [
+          "projectKey"
+        ]
       }
     },
     {
@@ -1445,6 +1986,8 @@
       "queryParams": [],
       "requestBodyUnionRefs": [],
       "optionalTenantIdInBody": false,
+      "optionalTenantIdInBodyVariants": [],
+      "optionalTenantIdsInBody": false,
       "sourceFile": "projects.yaml",
       "requestBodyContentTypes": [
         "application/json"
@@ -1454,6 +1997,17 @@
       "successStatus": 200,
       "vendorExtensions": {
         "x-added-in-version": "8.10"
+      },
+      "cli": {
+        "resource": "projects",
+        "verb": "search",
+        "command": [
+          "projects",
+          "search"
+        ],
+        "aliases": [],
+        "audience": "public",
+        "positional": []
       }
     },
     {
@@ -1473,6 +2027,8 @@
       "queryParams": [],
       "requestBodyUnionRefs": [],
       "optionalTenantIdInBody": false,
+      "optionalTenantIdInBodyVariants": [],
+      "optionalTenantIdsInBody": false,
       "sourceFile": "projects.yaml",
       "requestBodyContentTypes": [
         "application/json"
@@ -1482,6 +2038,17 @@
       "successStatus": 200,
       "vendorExtensions": {
         "x-added-in-version": "8.10"
+      },
+      "cli": {
+        "resource": "recently-deleted-projects",
+        "verb": "search",
+        "command": [
+          "recently-deleted-projects",
+          "search"
+        ],
+        "aliases": [],
+        "audience": "public",
+        "positional": []
       }
     },
     {
@@ -1503,6 +2070,8 @@
       "queryParams": [],
       "requestBodyUnionRefs": [],
       "optionalTenantIdInBody": false,
+      "optionalTenantIdInBodyVariants": [],
+      "optionalTenantIdsInBody": false,
       "sourceFile": "projects.yaml",
       "requestBodyContentTypes": [],
       "successResponseSchemaRef": "ProjectResult",
@@ -1518,6 +2087,19 @@
             }
           }
         }
+      },
+      "cli": {
+        "resource": "project",
+        "verb": "restore",
+        "command": [
+          "project",
+          "restore"
+        ],
+        "aliases": [],
+        "audience": "public",
+        "positional": [
+          "projectKey"
+        ]
       }
     },
     {
@@ -1539,6 +2121,8 @@
       "queryParams": [],
       "requestBodyUnionRefs": [],
       "optionalTenantIdInBody": false,
+      "optionalTenantIdInBodyVariants": [],
+      "optionalTenantIdsInBody": false,
       "sourceFile": "catalog.yaml",
       "requestBodyContentTypes": [
         "application/json"
@@ -1548,6 +2132,19 @@
       "successStatus": 200,
       "vendorExtensions": {
         "x-added-in-version": "8.10"
+      },
+      "cli": {
+        "resource": "project-catalog-asset-usages",
+        "verb": "search",
+        "command": [
+          "project-catalog-asset-usages",
+          "search"
+        ],
+        "aliases": [],
+        "audience": "public",
+        "positional": [
+          "projectKey"
+        ]
       }
     },
     {
@@ -1567,6 +2164,8 @@
       "queryParams": [],
       "requestBodyUnionRefs": [],
       "optionalTenantIdInBody": false,
+      "optionalTenantIdInBodyVariants": [],
+      "optionalTenantIdsInBody": false,
       "sourceFile": "project-snapshots.yaml",
       "requestBodyContentTypes": [
         "application/json"
@@ -1579,6 +2178,17 @@
         "x-semantic-provider": [
           "projectSnapshotKey"
         ]
+      },
+      "cli": {
+        "resource": "project-snapshot",
+        "verb": "create",
+        "command": [
+          "project-snapshot",
+          "create"
+        ],
+        "aliases": [],
+        "audience": "public",
+        "positional": []
       }
     },
     {
@@ -1600,6 +2210,8 @@
       "queryParams": [],
       "requestBodyUnionRefs": [],
       "optionalTenantIdInBody": false,
+      "optionalTenantIdInBodyVariants": [],
+      "optionalTenantIdsInBody": false,
       "sourceFile": "project-snapshots.yaml",
       "requestBodyContentTypes": [],
       "successResponseSchemaRef": "ProjectSnapshotDetailResult",
@@ -1615,6 +2227,19 @@
             }
           }
         }
+      },
+      "cli": {
+        "resource": "project-snapshot",
+        "verb": "get",
+        "command": [
+          "project-snapshot",
+          "get"
+        ],
+        "aliases": [],
+        "audience": "public",
+        "positional": [
+          "projectSnapshotKey"
+        ]
       }
     },
     {
@@ -1636,6 +2261,8 @@
       "queryParams": [],
       "requestBodyUnionRefs": [],
       "optionalTenantIdInBody": false,
+      "optionalTenantIdInBodyVariants": [],
+      "optionalTenantIdsInBody": false,
       "sourceFile": "project-snapshots.yaml",
       "requestBodyContentTypes": [
         "application/json"
@@ -1654,6 +2281,19 @@
             }
           }
         }
+      },
+      "cli": {
+        "resource": "project-snapshot",
+        "verb": "update",
+        "command": [
+          "project-snapshot",
+          "update"
+        ],
+        "aliases": [],
+        "audience": "public",
+        "positional": [
+          "projectSnapshotKey"
+        ]
       }
     },
     {
@@ -1675,6 +2315,8 @@
       "queryParams": [],
       "requestBodyUnionRefs": [],
       "optionalTenantIdInBody": false,
+      "optionalTenantIdInBodyVariants": [],
+      "optionalTenantIdsInBody": false,
       "sourceFile": "project-snapshots.yaml",
       "requestBodyContentTypes": [],
       "successStatus": 204,
@@ -1689,6 +2331,19 @@
             }
           }
         }
+      },
+      "cli": {
+        "resource": "project-snapshot",
+        "verb": "delete",
+        "command": [
+          "project-snapshot",
+          "delete"
+        ],
+        "aliases": [],
+        "audience": "public",
+        "positional": [
+          "projectSnapshotKey"
+        ]
       }
     },
     {
@@ -1708,6 +2363,8 @@
       "queryParams": [],
       "requestBodyUnionRefs": [],
       "optionalTenantIdInBody": false,
+      "optionalTenantIdInBodyVariants": [],
+      "optionalTenantIdsInBody": false,
       "sourceFile": "project-snapshots.yaml",
       "requestBodyContentTypes": [
         "application/json"
@@ -1717,6 +2374,17 @@
       "successStatus": 200,
       "vendorExtensions": {
         "x-added-in-version": "8.10"
+      },
+      "cli": {
+        "resource": "project-snapshots",
+        "verb": "search",
+        "command": [
+          "project-snapshots",
+          "search"
+        ],
+        "aliases": [],
+        "audience": "public",
+        "positional": []
       }
     },
     {
@@ -1738,6 +2406,8 @@
       "queryParams": [],
       "requestBodyUnionRefs": [],
       "optionalTenantIdInBody": false,
+      "optionalTenantIdInBodyVariants": [],
+      "optionalTenantIdsInBody": false,
       "sourceFile": "project-snapshots.yaml",
       "requestBodyContentTypes": [],
       "successStatus": 204,
@@ -1752,6 +2422,19 @@
             }
           }
         }
+      },
+      "cli": {
+        "resource": "project-snapshot",
+        "verb": "restore",
+        "command": [
+          "project-snapshot",
+          "restore"
+        ],
+        "aliases": [],
+        "audience": "public",
+        "positional": [
+          "projectSnapshotKey"
+        ]
       }
     },
     {
@@ -1773,6 +2456,8 @@
       "queryParams": [],
       "requestBodyUnionRefs": [],
       "optionalTenantIdInBody": false,
+      "optionalTenantIdInBodyVariants": [],
+      "optionalTenantIdsInBody": false,
       "sourceFile": "project-snapshots.yaml",
       "requestBodyContentTypes": [],
       "successResponseSchemaRef": "ProjectSnapshotReviewRequest",
@@ -1788,6 +2473,19 @@
             }
           }
         }
+      },
+      "cli": {
+        "resource": "project-snapshot-review",
+        "verb": "request",
+        "command": [
+          "project-snapshot-review",
+          "request"
+        ],
+        "aliases": [],
+        "audience": "public",
+        "positional": [
+          "projectSnapshotKey"
+        ]
       }
     },
     {
@@ -1809,6 +2507,8 @@
       "queryParams": [],
       "requestBodyUnionRefs": [],
       "optionalTenantIdInBody": false,
+      "optionalTenantIdInBodyVariants": [],
+      "optionalTenantIdsInBody": false,
       "sourceFile": "project-snapshots.yaml",
       "requestBodyContentTypes": [
         "application/json"
@@ -1827,6 +2527,19 @@
             }
           }
         }
+      },
+      "cli": {
+        "resource": "project-snapshot-review",
+        "verb": "submit",
+        "command": [
+          "project-snapshot-review",
+          "submit"
+        ],
+        "aliases": [],
+        "audience": "public",
+        "positional": [
+          "projectSnapshotKey"
+        ]
       }
     },
     {
@@ -1848,6 +2561,8 @@
       "queryParams": [],
       "requestBodyUnionRefs": [],
       "optionalTenantIdInBody": false,
+      "optionalTenantIdInBodyVariants": [],
+      "optionalTenantIdsInBody": false,
       "sourceFile": "project-snapshots.yaml",
       "requestBodyContentTypes": [
         "application/json"
@@ -1868,6 +2583,19 @@
         },
         "x-semantic-provider": [
           "projectKey"
+        ]
+      },
+      "cli": {
+        "resource": "project-snapshot",
+        "verb": "duplicate",
+        "command": [
+          "project-snapshot",
+          "duplicate"
+        ],
+        "aliases": [],
+        "audience": "public",
+        "positional": [
+          "projectSnapshotKey"
         ]
       }
     },
@@ -1890,6 +2618,8 @@
       "queryParams": [],
       "requestBodyUnionRefs": [],
       "optionalTenantIdInBody": false,
+      "optionalTenantIdInBodyVariants": [],
+      "optionalTenantIdsInBody": false,
       "sourceFile": "project-snapshots.yaml",
       "requestBodyContentTypes": [],
       "successResponseSchemaRef": "ProjectSnapshotExternalResourcesResult",
@@ -1905,6 +2635,19 @@
             }
           }
         }
+      },
+      "cli": {
+        "resource": "project-snapshot-external-resources",
+        "verb": "get",
+        "command": [
+          "project-snapshot-external-resources",
+          "get"
+        ],
+        "aliases": [],
+        "audience": "public",
+        "positional": [
+          "projectSnapshotKey"
+        ]
       }
     },
     {
@@ -1924,6 +2667,8 @@
       "queryParams": [],
       "requestBodyUnionRefs": [],
       "optionalTenantIdInBody": false,
+      "optionalTenantIdInBodyVariants": [],
+      "optionalTenantIdsInBody": false,
       "sourceFile": "versions.yaml",
       "requestBodyContentTypes": [
         "application/json"
@@ -1936,6 +2681,17 @@
         "x-semantic-provider": [
           "versionKey"
         ]
+      },
+      "cli": {
+        "resource": "version",
+        "verb": "create",
+        "command": [
+          "version",
+          "create"
+        ],
+        "aliases": [],
+        "audience": "public",
+        "positional": []
       }
     },
     {
@@ -1957,6 +2713,8 @@
       "queryParams": [],
       "requestBodyUnionRefs": [],
       "optionalTenantIdInBody": false,
+      "optionalTenantIdInBodyVariants": [],
+      "optionalTenantIdsInBody": false,
       "sourceFile": "versions.yaml",
       "requestBodyContentTypes": [],
       "successResponseSchemaRef": "VersionDetailResult",
@@ -1972,6 +2730,19 @@
             }
           }
         }
+      },
+      "cli": {
+        "resource": "version",
+        "verb": "get",
+        "command": [
+          "version",
+          "get"
+        ],
+        "aliases": [],
+        "audience": "public",
+        "positional": [
+          "versionKey"
+        ]
       }
     },
     {
@@ -1993,6 +2764,8 @@
       "queryParams": [],
       "requestBodyUnionRefs": [],
       "optionalTenantIdInBody": false,
+      "optionalTenantIdInBodyVariants": [],
+      "optionalTenantIdsInBody": false,
       "sourceFile": "versions.yaml",
       "requestBodyContentTypes": [
         "application/json"
@@ -2011,6 +2784,19 @@
             }
           }
         }
+      },
+      "cli": {
+        "resource": "version",
+        "verb": "update",
+        "command": [
+          "version",
+          "update"
+        ],
+        "aliases": [],
+        "audience": "public",
+        "positional": [
+          "versionKey"
+        ]
       }
     },
     {
@@ -2032,6 +2818,8 @@
       "queryParams": [],
       "requestBodyUnionRefs": [],
       "optionalTenantIdInBody": false,
+      "optionalTenantIdInBodyVariants": [],
+      "optionalTenantIdsInBody": false,
       "sourceFile": "versions.yaml",
       "requestBodyContentTypes": [],
       "successStatus": 204,
@@ -2046,6 +2834,19 @@
             }
           }
         }
+      },
+      "cli": {
+        "resource": "version",
+        "verb": "delete",
+        "command": [
+          "version",
+          "delete"
+        ],
+        "aliases": [],
+        "audience": "public",
+        "positional": [
+          "versionKey"
+        ]
       }
     },
     {
@@ -2065,6 +2866,8 @@
       "queryParams": [],
       "requestBodyUnionRefs": [],
       "optionalTenantIdInBody": false,
+      "optionalTenantIdInBodyVariants": [],
+      "optionalTenantIdsInBody": false,
       "sourceFile": "versions.yaml",
       "requestBodyContentTypes": [
         "application/json"
@@ -2074,6 +2877,17 @@
       "successStatus": 200,
       "vendorExtensions": {
         "x-added-in-version": "8.10"
+      },
+      "cli": {
+        "resource": "versions",
+        "verb": "search",
+        "command": [
+          "versions",
+          "search"
+        ],
+        "aliases": [],
+        "audience": "public",
+        "positional": []
       }
     },
     {
@@ -2095,6 +2909,8 @@
       "queryParams": [],
       "requestBodyUnionRefs": [],
       "optionalTenantIdInBody": false,
+      "optionalTenantIdInBodyVariants": [],
+      "optionalTenantIdsInBody": false,
       "sourceFile": "versions.yaml",
       "requestBodyContentTypes": [
         "application/json"
@@ -2113,6 +2929,19 @@
             }
           }
         }
+      },
+      "cli": {
+        "resource": "version",
+        "verb": "restore",
+        "command": [
+          "version",
+          "restore"
+        ],
+        "aliases": [],
+        "audience": "public",
+        "positional": [
+          "versionKey"
+        ]
       }
     },
     {
@@ -2132,6 +2961,8 @@
       "queryParams": [],
       "requestBodyUnionRefs": [],
       "optionalTenantIdInBody": false,
+      "optionalTenantIdInBodyVariants": [],
+      "optionalTenantIdsInBody": false,
       "sourceFile": "workspaces.yaml",
       "requestBodyContentTypes": [
         "application/json"
@@ -2144,6 +2975,17 @@
         "x-semantic-provider": [
           "workspaceKey"
         ]
+      },
+      "cli": {
+        "resource": "workspace",
+        "verb": "create",
+        "command": [
+          "workspace",
+          "create"
+        ],
+        "aliases": [],
+        "audience": "public",
+        "positional": []
       }
     },
     {
@@ -2165,6 +3007,8 @@
       "queryParams": [],
       "requestBodyUnionRefs": [],
       "optionalTenantIdInBody": false,
+      "optionalTenantIdInBodyVariants": [],
+      "optionalTenantIdsInBody": false,
       "sourceFile": "workspaces.yaml",
       "requestBodyContentTypes": [],
       "successResponseSchemaRef": "WorkspaceDetailResult",
@@ -2180,6 +3024,19 @@
             }
           }
         }
+      },
+      "cli": {
+        "resource": "workspace",
+        "verb": "get",
+        "command": [
+          "workspace",
+          "get"
+        ],
+        "aliases": [],
+        "audience": "public",
+        "positional": [
+          "workspaceKey"
+        ]
       }
     },
     {
@@ -2201,6 +3058,8 @@
       "queryParams": [],
       "requestBodyUnionRefs": [],
       "optionalTenantIdInBody": false,
+      "optionalTenantIdInBodyVariants": [],
+      "optionalTenantIdsInBody": false,
       "sourceFile": "workspaces.yaml",
       "requestBodyContentTypes": [
         "application/json"
@@ -2219,6 +3078,19 @@
             }
           }
         }
+      },
+      "cli": {
+        "resource": "workspace",
+        "verb": "update",
+        "command": [
+          "workspace",
+          "update"
+        ],
+        "aliases": [],
+        "audience": "public",
+        "positional": [
+          "workspaceKey"
+        ]
       }
     },
     {
@@ -2240,6 +3112,8 @@
       "queryParams": [],
       "requestBodyUnionRefs": [],
       "optionalTenantIdInBody": false,
+      "optionalTenantIdInBodyVariants": [],
+      "optionalTenantIdsInBody": false,
       "sourceFile": "workspaces.yaml",
       "requestBodyContentTypes": [],
       "successStatus": 204,
@@ -2254,6 +3128,19 @@
             }
           }
         }
+      },
+      "cli": {
+        "resource": "workspace",
+        "verb": "delete",
+        "command": [
+          "workspace",
+          "delete"
+        ],
+        "aliases": [],
+        "audience": "public",
+        "positional": [
+          "workspaceKey"
+        ]
       }
     },
     {
@@ -2275,11 +3162,32 @@
       "queryParams": [],
       "requestBodyUnionRefs": [],
       "optionalTenantIdInBody": false,
+      "optionalTenantIdInBodyVariants": [],
+      "optionalTenantIdsInBody": false,
       "sourceFile": "workspaces.yaml",
       "requestBodyContentTypes": [],
       "successStatus": 204,
       "vendorExtensions": {
+        "x-cli": {
+          "command": [
+            "workspace",
+            "delete-permanently"
+          ]
+        },
         "x-added-in-version": "8.10"
+      },
+      "cli": {
+        "resource": "workspace",
+        "verb": "delete-permanently",
+        "command": [
+          "workspace",
+          "delete-permanently"
+        ],
+        "aliases": [],
+        "audience": "public",
+        "positional": [
+          "workspaceKey"
+        ]
       }
     },
     {
@@ -2299,6 +3207,8 @@
       "queryParams": [],
       "requestBodyUnionRefs": [],
       "optionalTenantIdInBody": false,
+      "optionalTenantIdInBodyVariants": [],
+      "optionalTenantIdsInBody": false,
       "sourceFile": "workspaces.yaml",
       "requestBodyContentTypes": [
         "application/json"
@@ -2308,6 +3218,17 @@
       "successStatus": 200,
       "vendorExtensions": {
         "x-added-in-version": "8.10"
+      },
+      "cli": {
+        "resource": "workspaces",
+        "verb": "search",
+        "command": [
+          "workspaces",
+          "search"
+        ],
+        "aliases": [],
+        "audience": "public",
+        "positional": []
       }
     },
     {
@@ -2327,6 +3248,8 @@
       "queryParams": [],
       "requestBodyUnionRefs": [],
       "optionalTenantIdInBody": false,
+      "optionalTenantIdInBodyVariants": [],
+      "optionalTenantIdsInBody": false,
       "sourceFile": "workspaces.yaml",
       "requestBodyContentTypes": [
         "application/json"
@@ -2336,6 +3259,17 @@
       "successStatus": 200,
       "vendorExtensions": {
         "x-added-in-version": "8.10"
+      },
+      "cli": {
+        "resource": "recently-deleted-workspaces",
+        "verb": "search",
+        "command": [
+          "recently-deleted-workspaces",
+          "search"
+        ],
+        "aliases": [],
+        "audience": "public",
+        "positional": []
       }
     },
     {
@@ -2357,6 +3291,8 @@
       "queryParams": [],
       "requestBodyUnionRefs": [],
       "optionalTenantIdInBody": false,
+      "optionalTenantIdInBodyVariants": [],
+      "optionalTenantIdsInBody": false,
       "sourceFile": "workspaces.yaml",
       "requestBodyContentTypes": [],
       "successResponseSchemaRef": "WorkspaceResult",
@@ -2372,6 +3308,19 @@
             }
           }
         }
+      },
+      "cli": {
+        "resource": "workspace",
+        "verb": "restore",
+        "command": [
+          "workspace",
+          "restore"
+        ],
+        "aliases": [],
+        "audience": "public",
+        "positional": [
+          "workspaceKey"
+        ]
       }
     },
     {
@@ -2393,6 +3342,8 @@
       "queryParams": [],
       "requestBodyUnionRefs": [],
       "optionalTenantIdInBody": false,
+      "optionalTenantIdInBodyVariants": [],
+      "optionalTenantIdsInBody": false,
       "sourceFile": "members.yaml",
       "requestBodyContentTypes": [
         "application/json"
@@ -2419,6 +3370,19 @@
             }
           ]
         }
+      },
+      "cli": {
+        "resource": "member",
+        "verb": "add",
+        "command": [
+          "member",
+          "add"
+        ],
+        "aliases": [],
+        "audience": "public",
+        "positional": [
+          "workspaceKey"
+        ]
       }
     },
     {
@@ -2441,6 +3405,8 @@
       "queryParams": [],
       "requestBodyUnionRefs": [],
       "optionalTenantIdInBody": false,
+      "optionalTenantIdInBodyVariants": [],
+      "optionalTenantIdsInBody": false,
       "sourceFile": "members.yaml",
       "requestBodyContentTypes": [],
       "successStatus": 204,
@@ -2459,6 +3425,20 @@
             }
           }
         }
+      },
+      "cli": {
+        "resource": "member",
+        "verb": "remove",
+        "command": [
+          "member",
+          "remove"
+        ],
+        "aliases": [],
+        "audience": "public",
+        "positional": [
+          "workspaceKey",
+          "email"
+        ]
       }
     },
     {
@@ -2478,6 +3458,8 @@
       "queryParams": [],
       "requestBodyUnionRefs": [],
       "optionalTenantIdInBody": false,
+      "optionalTenantIdInBodyVariants": [],
+      "optionalTenantIdsInBody": false,
       "sourceFile": "members.yaml",
       "requestBodyContentTypes": [
         "application/json"
@@ -2496,6 +3478,17 @@
             }
           }
         }
+      },
+      "cli": {
+        "resource": "members",
+        "verb": "search",
+        "command": [
+          "members",
+          "search"
+        ],
+        "aliases": [],
+        "audience": "public",
+        "positional": []
       }
     }
   ],
