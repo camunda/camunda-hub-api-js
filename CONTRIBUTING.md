@@ -26,7 +26,7 @@ restapi/public-api/.../openapi/v2  ──►  external-spec/bundled/rest-api.bun
 - **`npm run spec:check`** reports whether the vendored bundle is behind the source, without writing.
 - **`npm run generate`** reads only the vendored bundle; it never touches the network. It runs `@hey-api/openapi-ts`, then the hooks in `hooks/post/` that build `src/gen/HubClient.ts`, branded keys, Zod schemas and the per-operation functions.
 
-In CI, `.github/workflows/spec-sync.yml` runs the fetch on a schedule and opens a PR when the spec changes.
+Spec updates are manual for now: run `npm run spec:fetch`, then `npm run build`, and open a PR with the refreshed bundle and `src/gen`. `.github/workflows/spec-sync.yml` can do this in CI and open the PR, but its schedule is off because the `camunda-sdk-automation` GitHub App has no access to camunda/camunda-hub.
 
 `src/gen/` is committed. CI's **Generation Drift** job regenerates from the committed bundle and fails if the output differs, so a change to the generator, its version, or a hook must be committed together with its regenerated output.
 

@@ -22,7 +22,8 @@ jobs:
   # Unlike the Orchestration Cluster SDK, generation never re-bundles the spec at release
   # time: it reads the vendored bundle in external-spec/bundled/, and the blocking
   # `generation-drift` CI job guarantees the committed src/gen matches it. Spec updates
-  # arrive as reviewed PRs from spec-sync.yml. So this job only verifies the build.
+  # arrive as reviewed PRs (manual `npm run spec:fetch` for now; spec-sync.yml once it
+  # can reach camunda/camunda-hub). So this job only verifies the build.
   verify:
     name: Build & Test
     runs-on: ubuntu-latest

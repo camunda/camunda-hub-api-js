@@ -52,7 +52,7 @@ npm run generate     # vendored bundle -> src/gen (offline, deterministic)
 npm run build        # generate + unit tests + README sync + typecheck + bundle + bundle checks
 ```
 
-`generate` never fetches. Spec updates arrive as PRs from `.github/workflows/spec-sync.yml`, or by running `spec:fetch` locally and committing the result.
+`generate` never fetches. Spec updates are manual: run `spec:fetch` locally and commit the result in a PR. The scheduled `.github/workflows/spec-sync.yml` is off until the `camunda-sdk-automation` GitHub App can read camunda/camunda-hub.
 
 ### Separate generator changes from regenerated output
 

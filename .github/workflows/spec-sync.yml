@@ -16,10 +16,13 @@ name: Spec Sync
 #
 # Needs the camunda-sdk-automation GitHub App installed on camunda/camunda-hub with
 # `contents: read`, in addition to this repository (contents + pull-requests: write).
+#
+# The schedule is turned off: the App has no access to camunda/camunda-hub, so every run
+# failed with a 422 when requesting its token. Until it does, refresh the spec manually
+# (`npm run spec:fetch`, see CONTRIBUTING.md). Restore the `schedule` trigger once the App
+# is installed there.
 
 on:
-  schedule:
-    - cron: '17 5 * * 1-5' # weekdays 05:17 UTC
   workflow_dispatch:
     inputs:
       ref:
