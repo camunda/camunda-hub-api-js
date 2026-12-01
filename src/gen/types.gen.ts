@@ -4247,10 +4247,6 @@ export type CreateProjectSnapshotErrors = {
      */
     403: ProblemDetail;
     /**
-     * The requested resource was not found.
-     */
-    404: ProblemDetail;
-    /**
      * An internal error occurred while processing the request.
      */
     500: ProblemDetail;
@@ -5384,7 +5380,7 @@ export type SearchMembersResponse = SearchMembersResponses[keyof SearchMembersRe
 
 // branding-plugin generated
 // schemaVersion=2.0.0
-// specHash=sha256:16b66ff027cc95113a885d11596ecac0aacfe6d82ad3fc3a768bda5f701c9680
+// specHash=sha256:a5c2c435ba764d56a5f2452800ce6aa4646f2be9ba5e6cb39a8eb4313e987804
 
 export function assertConstraint(value: string, label: string, c: { pattern?: string; minLength?: number; maxLength?: number }) {
   if (c.pattern && !(new RegExp(c.pattern, 'u').test(value))) throw new Error(`[31mInvalid pattern for ${label}: '${value}'.[0m Needs to match: ${JSON.stringify(c)}
