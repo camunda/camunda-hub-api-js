@@ -45,6 +45,19 @@ const HEAVY = {
   '. createHubClient': CLIENT_BUDGET,
   '. createHubClientLoose': CLIENT_BUDGET,
   '. createHubResultClient': CLIENT_BUDGET,
+  // The operation metadata map is one object literal with an entry per REST
+  // operation (66); it is the payload of `./operations`, so it cannot shrink below
+  // its own size. Measured ~16 KB min (buildOperationRequest) on introduction.
+  './operations operations': 32 * 1024,
+  './operations buildOperationPath': 32 * 1024,
+  './operations buildOperationUrl': 32 * 1024,
+  './operations buildOperationRequest': 32 * 1024,
+  // `./spec-metadata` is camunda-schema-bundler's spec-metadata.json passed through
+  // verbatim; every export reaches that one data object. Measured ~74 KB min on
+  // introduction.
+  './spec-metadata specMetadata': 96 * 1024,
+  './spec-metadata getOperationMetadata': 96 * 1024,
+  './spec-metadata hasOperationMetadata': 96 * 1024,
   // The core is also re-exported from the root; same budget as in `./fn` (FN.coreBudget).
   '. createHubCore': 160 * 1024,
   '. HubCore': 160 * 1024,

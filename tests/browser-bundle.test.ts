@@ -23,6 +23,8 @@ const pkg = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8'));
 const ENTRIES: Record<string, string> = {
   '.': 'src/index.ts',
   './logger': 'src/logger.ts',
+  './operations': 'src/operations.ts',
+  './spec-metadata': 'src/spec-metadata.ts',
   './fn': 'src/fn/index.ts',
 };
 
