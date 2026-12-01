@@ -1,0 +1,6 @@
+# [0.2.0](https://github.com/camunda/camunda-hub-api-js/compare/v0.1.0...v0.2.0) (2026-12-01)
+
+
+### Features
+
+* export operation map and spec metadata subpaths ([ce2429c](https://github.com/camunda/camunda-hub-api-js/commit/ce2429c936c54d0861db4b1205419cf32c23d214))
