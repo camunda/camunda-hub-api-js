@@ -1,6 +1,6 @@
 {
   "name": "@camunda8/hub-api",
-  "version": "0.0.0-development",
+  "version": "0.2.0",
   "description": "TypeScript client for the Camunda Hub REST API (v2)",
   "keywords": [
     "camunda",
