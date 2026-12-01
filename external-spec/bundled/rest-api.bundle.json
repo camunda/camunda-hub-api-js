@@ -4671,23 +4671,6 @@
               }
             }
           },
-          "404": {
-            "description": "The requested resource was not found.",
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ProblemDetail"
-                },
-                "example": {
-                  "type": "about:blank",
-                  "title": "Not Found",
-                  "status": 404,
-                  "detail": "The requested resource was not found.",
-                  "instance": "/api/v2/files/1eadb755-662f-43bd-81d1-cf36f39a0a03"
-                }
-              }
-            }
-          },
           "500": {
             "description": "An internal error occurred while processing the request.",
             "content": {

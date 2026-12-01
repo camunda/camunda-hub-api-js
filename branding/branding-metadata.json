@@ -1,6 +1,6 @@
 {
   "schemaVersion": "2.0.0",
-  "specHash": "sha256:16b66ff027cc95113a885d11596ecac0aacfe6d82ad3fc3a768bda5f701c9680",
+  "specHash": "sha256:a5c2c435ba764d56a5f2452800ce6aa4646f2be9ba5e6cb39a8eb4313e987804",
   "generator": {
     "name": "@hey-api/openapi-ts"
   },
