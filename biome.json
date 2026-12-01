@@ -14,7 +14,8 @@
       "!.github/workflows",
       "!branding/branding-metadata.json",
       "!external-spec",
-      "!docker"
+      "!docker",
+      "!CHANGELOG.md"
     ]
   },
   "formatter": {

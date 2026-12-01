@@ -59,7 +59,7 @@ Code blocks in `README.md` are copied from regions in `examples/*.ts`, which are
 
 ## Code style
 
-[Biome](https://biomejs.dev/) formats and lints: `npm run format` before pushing, `npm run format:check` in CI.
+[Biome](https://biomejs.dev/) formats and lints. `npm run lint` runs `biome check .`, the same check as CI (`npm run format:check`): lint rules, formatting and import order. `npm run lint:fix` fixes what it can. A pre-push hook runs `npm run lint`, installed by `npm install` (husky).
 
 ## Security
 
