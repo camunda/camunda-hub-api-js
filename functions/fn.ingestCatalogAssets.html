@@ -1,0 +1,77 @@
+<!DOCTYPE html><html class="default" lang="en" data-base="../"><head><meta charset="utf-8"/><meta http-equiv="x-ua-compatible" content="IE=edge"/><title>ingestCatalogAssets | Camunda Hub TypeScript SDK</title><meta name="description" content="Documentation for Camunda Hub TypeScript SDK"/><meta name="viewport" content="width=device-width, initial-scale=1"/><link rel="stylesheet" href="../assets/style.css"/><link rel="stylesheet" href="../assets/highlight.css"/><script defer src="../assets/main.js"></script><script async src="../assets/icons.js" id="tsd-icons-script"></script><script async src="../assets/search.js" id="tsd-search-script"></script><script async src="../assets/navigation.js" id="tsd-nav-script"></script><script async src="../assets/hierarchy.js" id="tsd-hierarchy-script"></script></head><body><script>document.documentElement.dataset.theme = localStorage.getItem("tsd-theme") || "os";document.body.style.display="none";setTimeout(() => window.app?app.showPage():document.body.style.removeProperty("display"),500)</script><header class="tsd-page-toolbar">
+<div class="tsd-toolbar-contents container"><a href="../index.html" class="title">Camunda Hub TypeScript SDK</a>
+<div id="tsd-toolbar-links"></div><button id="tsd-search-trigger" class="tsd-widget" aria-label="Search"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><use href="../assets/icons.svg#icon-search"></use></svg></button><dialog id="tsd-search" aria-label="Search"><input role="combobox" id="tsd-search-input" aria-controls="tsd-search-results" aria-autocomplete="list" aria-expanded="true" autocapitalize="off" autocomplete="off" placeholder="Search the docs" maxLength="100"/>
+<ul role="listbox" id="tsd-search-results"></ul>
+<div id="tsd-search-status" aria-live="polite" aria-atomic="true">
+<div>Preparing search index...</div></div></dialog><a href="#" class="tsd-widget menu" id="tsd-toolbar-menu-trigger" data-toggle="menu" aria-label="Menu"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><use href="../assets/icons.svg#icon-menu"></use></svg></a></div></header>
+<div class="container container-main">
+<div class="col-content">
+<div class="tsd-page-title">
+<ul class="tsd-breadcrumb" aria-label="Breadcrumb">
+<li><a href="../modules/fn.html">fn</a></li>
+<li><a href="" aria-current="page">ingestCatalogAssets</a></li></ul>
+<h1>Function ingestCatalogAssets</h1></div>
+<section class="tsd-panel">
+<ul class="tsd-signatures">
+<li class="">
+<div class="tsd-signature tsd-anchor-link" id="ingestcatalogassets"><span class="tsd-kind-call-signature">ingestCatalogAssets</span><span class="tsd-signature-symbol">(</span><br/>    <span class="tsd-kind-parameter">core</span><span class="tsd-signature-symbol">:</span> <a href="../classes/index.HubCore.html" class="tsd-signature-type tsd-kind-class">HubCore</a><span class="tsd-signature-symbol">,</span><br/>    <span class="tsd-kind-parameter">input</span><span class="tsd-signature-symbol">:</span> <a href="../types/index.CatalogAssetIngestionRequest.html" class="tsd-signature-type tsd-kind-type-alias">CatalogAssetIngestionRequest</a><span class="tsd-signature-symbol">,</span><br/>    <span class="tsd-kind-parameter">options</span><span class="tsd-signature-symbol">?:</span> <a href="../interfaces/index.OperationOptions.html" class="tsd-signature-type tsd-kind-interface">OperationOptions</a><span class="tsd-signature-symbol">,</span><br/><span class="tsd-signature-symbol">)</span><span class="tsd-signature-symbol">:</span> <a href="../interfaces/index.CancelablePromise.html" class="tsd-signature-type tsd-kind-interface">CancelablePromise</a><span class="tsd-signature-symbol">&lt;</span><span class="tsd-signature-type">void</span><span class="tsd-signature-symbol">&gt;</span><a href="#ingestcatalogassets" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></div>
+<div class="tsd-description">
+<div class="tsd-comment tsd-typography"><p>Ingest catalog assets</p>
+<p>Ingests the full set of catalog assets.</p>
+<p>For each asset, the actual element template JSON file as well as an accompanying README file must be provided.
+The README should provide a description of the asset and can use Markdown syntax. It must contain a YAML
+frontmatter section with a <code>template</code> field that references the element template by its file name. Optionally,
+the frontmatter can specify a <code>category</code> and a list of <code>tags</code> that can be used to search and filter assets in
+the catalog.</p>
+<pre><code><span class="hl-1">---</span><br/><span class="hl-11">template</span><span class="hl-1">: </span><span class="hl-4">banking</span><span class="hl-1">-</span><span class="hl-4">system</span><span class="hl-1">-</span><span class="hl-4">connector</span><span class="hl-1">.</span><span class="hl-4">json</span><br/><span class="hl-11">category</span><span class="hl-1">: </span><span class="hl-4">Finance</span><br/><span class="hl-11">tags</span><span class="hl-1">:</span><br/><span class="hl-1">- </span><span class="hl-4">invoice</span><br/><span class="hl-1">- </span><span class="hl-4">payment</span><br/><span class="hl-1">- </span><span class="hl-4">transaction</span><br/><span class="hl-1">---</span><br/><span class="hl-1">## </span><span class="hl-4">Description</span><br/><span class="hl-1">...</span><br/><br/><span class="hl-1">## </span><span class="hl-4">Usage</span><br/><span class="hl-1">...</span>
+</code><button>Copy</button></pre>
+
+<p>The files must be provided as <code>multipart/form-data</code> with the named parts <code>readme</code> and <code>template</code> (the part name
+is the same for each file of the respective type).</p>
+<p>The optional <code>source</code> form field identifies the catalog source the assets are ingested from. Only assets of
+the ingested source are unpublished when they are missing from the payload; assets of other sources stay
+untouched. If a submitted element template ID already exists in a different source, the asset is adopted:
+its source is updated to the ingested source and it is (re)published there. This is the hand-over path when
+a source is renamed or a mono-repo is split into multiple repositories — the last successful ingestion
+wins. Requests without a <code>source</code> match the default bucket of assets that were ingested without a source.</p>
+<p>Previously ingested assets of the ingested source that are not included in the request payload will be
+marked as unpublished in the catalog. Unpublished assets are only accessible to administrators; regular
+modeling users cannot use them for new diagram elements anymore. Existing diagrams using assets that get
+unpublished will continue to work as before.</p>
+<p>Re-ingesting an unpublished asset with an unchanged template at its latest version does not require a
+version bump: the stored content is updated from the submission, including its deprecation flag.
+Deprecation is lifecycle metadata that follows the latest ingestion while an asset is unpublished.
+Changing a published asset — including only its deprecation flag — requires a higher template version.</p>
+</div>
+<div class="tsd-parameters">
+<h4 class="tsd-parameters-title">Parameters</h4>
+<ul class="tsd-parameter-list">
+<li><span><span class="tsd-kind-parameter">core</span>: <a href="../classes/index.HubCore.html" class="tsd-signature-type tsd-kind-class">HubCore</a></span></li>
+<li><span><span class="tsd-kind-parameter">input</span>: <a href="../types/index.CatalogAssetIngestionRequest.html" class="tsd-signature-type tsd-kind-type-alias">CatalogAssetIngestionRequest</a></span></li>
+<li><span><code class="tsd-tag">Optional</code><span class="tsd-kind-parameter">options</span>: <a href="../interfaces/index.OperationOptions.html" class="tsd-signature-type tsd-kind-interface">OperationOptions</a></span></li></ul></div>
+<h4 class="tsd-returns-title">Returns <a href="../interfaces/index.CancelablePromise.html" class="tsd-signature-type tsd-kind-interface">CancelablePromise</a><span class="tsd-signature-symbol">&lt;</span><span class="tsd-signature-type">void</span><span class="tsd-signature-symbol">&gt;</span></h4>
+<div class="tsd-comment tsd-typography">
+<div class="tsd-tag-operationId">
+<h4 class="tsd-anchor-link" id="operation-id">Operation Id<a href="#operation-id" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h4><p>ingestCatalogAssets</p>
+</div>
+<div class="tsd-tag-tags">
+<h4 class="tsd-anchor-link" id="tags">Tags<a href="#tags" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h4><p>Catalog</p>
+</div></div><aside class="tsd-sources">
+<ul>
+<li>Defined in <a href="https://github.com/camunda/camunda-hub-api-js/blob/c8ea22dc45c6b74fa3150ca9c55d00ab632752c0/src/gen/operations.gen.ts#L1948">gen/operations.gen.ts:1948</a></li></ul></aside></div></li></ul></section></div>
+<div class="col-sidebar">
+<div class="page-menu">
+<div class="tsd-navigation settings">
+<details class="tsd-accordion"><summary class="tsd-accordion-summary"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><use href="../assets/icons.svg#icon-chevronDown"></use></svg>
+<h3>Settings</h3></summary>
+<div class="tsd-accordion-details">
+<div class="tsd-filter-visibility"><span class="settings-label">Member Visibility</span>
+<ul id="tsd-filter-options">
+<li class="tsd-filter-item"><label class="tsd-filter-input"><input type="checkbox" id="tsd-filter-inherited" name="inherited" checked/><svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true"><rect class="tsd-checkbox-background" width="30" height="30" x="1" y="1" rx="6" fill="none"></rect><path class="tsd-checkbox-checkmark" d="M8.35422 16.8214L13.2143 21.75L24.6458 10.25" stroke="none" stroke-width="3.5" stroke-linejoin="round" fill="none"></path></svg><span>Inherited</span></label></li>
+<li class="tsd-filter-item"><label class="tsd-filter-input"><input type="checkbox" id="tsd-filter-external" name="external"/><svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true"><rect class="tsd-checkbox-background" width="30" height="30" x="1" y="1" rx="6" fill="none"></rect><path class="tsd-checkbox-checkmark" d="M8.35422 16.8214L13.2143 21.75L24.6458 10.25" stroke="none" stroke-width="3.5" stroke-linejoin="round" fill="none"></path></svg><span>External</span></label></li></ul></div>
+<div class="tsd-theme-toggle"><label class="settings-label" for="tsd-theme">Theme</label><select id="tsd-theme"><option value="os">OS</option><option value="light">Light</option><option value="dark">Dark</option></select></div></div></details></div></div>
+<div class="site-menu">
+<nav class="tsd-navigation"><a href="../modules.html">Camunda Hub TypeScript SDK</a>
+<ul class="tsd-small-nested-navigation" id="tsd-nav-container">
+<li>Loading...</li></ul></nav></div></div></div><footer></footer>
+<div class="overlay"></div></body></html>
