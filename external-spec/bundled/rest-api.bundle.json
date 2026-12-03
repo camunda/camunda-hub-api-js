@@ -86,14 +86,14 @@
     "/clusters": {
       "get": {
         "operationId": "getClusterRegistrations",
+        "summary": "Get all cluster registrations",
+        "description": "Returns all cluster registrations.",
         "x-cli": {
           "command": [
             "cluster-registrations",
             "list"
           ]
         },
-        "summary": "Get all cluster registrations",
-        "description": "Returns all cluster registrations.",
         "x-availability": "sm",
         "x-added-in-version": "8.10",
         "tags": [
@@ -507,14 +507,14 @@
     "/environments": {
       "get": {
         "operationId": "getEnvironments",
+        "summary": "Get all environments",
+        "description": "Returns all environments available in the organization. The organization is derived from the access token.\n\nOn SaaS, the environments are resolved from Console using the caller's own token; a token that is not authorized for Console's `cluster:read` permission is rejected with `403`. Self-Managed has no such requirement — it does not call Console — so this `cluster:read` `403` never applies there.",
         "x-cli": {
           "command": [
             "environments",
             "list"
           ]
         },
-        "summary": "Get all environments",
-        "description": "Returns all environments available in the organization. The organization is derived from the access token.\n\nOn SaaS, the environments are resolved from Console using the caller's own token; a token that is not authorized for Console's `cluster:read` permission is rejected with `403`. Self-Managed has no such requirement — it does not call Console — so this `cluster:read` `403` never applies there.",
         "x-added-in-version": "8.10",
         "tags": [
           "Environment"
@@ -594,14 +594,14 @@
     "/workspaces/{workspaceKey}/environments": {
       "get": {
         "operationId": "getWorkspaceEnvironments",
+        "summary": "Get a workspace's assigned environments",
+        "description": "Returns the environments assigned to the given workspace.",
         "x-cli": {
           "command": [
             "workspace-environments",
             "list"
           ]
         },
-        "summary": "Get a workspace's assigned environments",
-        "description": "Returns the environments assigned to the given workspace.",
         "x-added-in-version": "8.10",
         "x-semantic-requires": {
           "kind": "Workspace",
@@ -861,14 +861,14 @@
     "/projects/{projectKey}/environments": {
       "get": {
         "operationId": "getProjectEnvironments",
+        "summary": "Get a project's available environments",
+        "description": "Returns the environments available to the given project, which is the full set assigned to its parent workspace.",
         "x-cli": {
           "command": [
             "project-environments",
             "list"
           ]
         },
-        "summary": "Get a project's available environments",
-        "description": "Returns the environments available to the given project, which is the full set assigned to its parent workspace.",
         "x-added-in-version": "8.10",
         "x-semantic-requires": {
           "kind": "Project",
@@ -2067,14 +2067,14 @@
     "/files/{fileKey}/permanent": {
       "delete": {
         "operationId": "permanentlyDeleteFile",
+        "summary": "Permanently delete a file",
+        "description": "Permanently and irreversibly removes the file with the given file key. Process application snapshot references to the file are detached so snapshot data is preserved. The file cannot be recovered afterwards. This works in one step and does not require the file to be soft-deleted first.\n",
         "x-cli": {
           "command": [
             "file",
             "delete-permanently"
           ]
         },
-        "summary": "Permanently delete a file",
-        "description": "Permanently and irreversibly removes the file with the given file key. Process application snapshot references to the file are detached so snapshot data is preserved. The file cannot be recovered afterwards. This works in one step and does not require the file to be soft-deleted first.\n",
         "x-added-in-version": "8.10",
         "tags": [
           "File"
@@ -3081,14 +3081,14 @@
     "/folders/{folderKey}/permanent": {
       "delete": {
         "operationId": "permanentlyDeleteFolder",
+        "summary": "Permanently delete a folder",
+        "description": "Permanently and irreversibly removes the folder with the given folder key. The folder cannot be recovered afterwards. If the folder is live (not soft-deleted), then it must not contain any live files anywhere in its subtree. Empty live folders are removed as part of the deletion as well as any soft-deleted items in its subtree. If the folder is soft-deleted and has been the target of the operation, then it is deleted with any soft-deleted folders or files it contains. If the folder is soft-deleted but has not been the target of the operation (i.e. one of its ancestor folders/project/workspace was soft-deleted), then the operation fails with 409. Instead, delete the original target of the soft-delete operation.",
         "x-cli": {
           "command": [
             "folder",
             "delete-permanently"
           ]
         },
-        "summary": "Permanently delete a folder",
-        "description": "Permanently and irreversibly removes the folder with the given folder key. The folder cannot be recovered afterwards. If the folder is live (not soft-deleted), then it must not contain any live files anywhere in its subtree. Empty live folders are removed as part of the deletion as well as any soft-deleted items in its subtree. If the folder is soft-deleted and has been the target of the operation, then it is deleted with any soft-deleted folders or files it contains. If the folder is soft-deleted but has not been the target of the operation (i.e. one of its ancestor folders/project/workspace was soft-deleted), then the operation fails with 409. Instead, delete the original target of the soft-delete operation.",
         "x-added-in-version": "8.10",
         "tags": [
           "Folder"
@@ -4017,14 +4017,14 @@
     "/projects/{projectKey}/permanent": {
       "delete": {
         "operationId": "permanentlyDeleteProject",
+        "summary": "Permanently delete a project",
+        "description": "Permanently and irreversibly removes the project with the given project key. The project cannot be recovered afterwards. Empty folders and version history are removed as part of the deletion. If the project is live (not soft-deleted), then it must not contain any live files anywhere in its subtree. Empty live folders are removed as part of the deletion as well as any soft-deleted items in its subtree. If the project is soft-deleted and has been the target of the operation, then it is deleted with any soft-deleted folders or files it contains. If the project is soft-deleted but has not been the target of the operation (i.e. its ancestor workspace was soft-deleted), then the operation fails with 409. Instead, delete the original target of the soft-delete operation.\n",
         "x-cli": {
           "command": [
             "project",
             "delete-permanently"
           ]
         },
-        "summary": "Permanently delete a project",
-        "description": "Permanently and irreversibly removes the project with the given project key. The project cannot be recovered afterwards. Empty folders and version history are removed as part of the deletion. If the project is live (not soft-deleted), then it must not contain any live files anywhere in its subtree. Empty live folders are removed as part of the deletion as well as any soft-deleted items in its subtree. If the project is soft-deleted and has been the target of the operation, then it is deleted with any soft-deleted folders or files it contains. If the project is soft-deleted but has not been the target of the operation (i.e. its ancestor workspace was soft-deleted), then the operation fails with 409. Instead, delete the original target of the soft-delete operation.\n",
         "x-added-in-version": "8.10",
         "tags": [
           "Project"
@@ -7154,14 +7154,14 @@
     "/workspaces/{workspaceKey}/permanent": {
       "delete": {
         "operationId": "permanentlyDeleteWorkspace",
+        "summary": "Permanently delete a workspace",
+        "description": "Permanently and irreversibly removes the workspace with the given key. The workspace cannot be recovered afterwards. If the workspace is already soft-deleted, it is removed along with all of its projects, folders, files, process applications, and IDP applications regardless of their contents; otherwise it must have no live files, process applications, or IDP applications, and any soft-deleted items in its subtree are removed as part of the deletion. This works in one step and does not require the workspace to be soft-deleted first.",
         "x-cli": {
           "command": [
             "workspace",
             "delete-permanently"
           ]
         },
-        "summary": "Permanently delete a workspace",
-        "description": "Permanently and irreversibly removes the workspace with the given key. The workspace cannot be recovered afterwards. If the workspace is already soft-deleted, it is removed along with all of its projects, folders, files, process applications, and IDP applications regardless of their contents; otherwise it must have no live files, process applications, or IDP applications, and any soft-deleted items in its subtree are removed as part of the deletion. This works in one step and does not require the workspace to be soft-deleted first.",
         "x-added-in-version": "8.10",
         "tags": [
           "Workspace"
