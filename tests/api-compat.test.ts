@@ -15,6 +15,8 @@ interface Shape {
   extraMethods?: string;
   extraExports?: string;
   fnExtra?: string;
+  operationsExtra?: string;
+  specMetadataExtra?: string;
 }
 
 const base: Required<Shape> = {
@@ -23,6 +25,8 @@ const base: Required<Shape> = {
   extraMethods: 'getInfo(): Promise<{ version: string }>;',
   extraExports: '',
   fnExtra: '',
+  operationsExtra: '',
+  specMetadataExtra: '',
 };
 
 let n = 0;
@@ -54,6 +58,20 @@ export { HubCore, HubClientBase };
     `import type { HubCore, ProjectCreateRequest, ProjectResult } from '../index';
 export declare function createProject(core: HubCore, input: ProjectCreateRequest): Promise<ProjectResult>;
 ${s.fnExtra}
+`
+  );
+  fs.writeFileSync(
+    path.join(dir, 'operations.d.ts'),
+    `export interface OperationMeta { method: string; path: string; }
+export declare const operations: Record<string, OperationMeta>;
+${s.operationsExtra}
+`
+  );
+  fs.writeFileSync(
+    path.join(dir, 'spec-metadata.d.ts'),
+    `export interface SpecOperationCli { resource: string; verb: string; }
+export declare function getOperationMetadata(operationId: string): { cli: SpecOperationCli | null } | undefined;
+${s.specMetadataExtra}
 `
   );
   return dir;
@@ -142,6 +160,59 @@ describe('api-compat', { timeout: 180_000 }, () => {
     );
     expect(r.decision).toBe('breaking');
     expect(r.removedExports).toEqual(['./fn: getInfo']);
+  });
+
+  it('identical builds with overlapping pagination branches report no change', () => {
+    // `{ from?, limit? }` is assignable to its sibling `{ limit? }`; the branch with the same
+    // keys must be chosen, or `from` reads as removed.
+    const page =
+      'page?: { limit?: number } | { from?: number; limit?: number }; name: string; description?: string;';
+    const r = compare({ request: page }, { request: page });
+    expect(r.decision).toBe('none');
+  });
+
+  it('identical builds with an async-iterable result report no change', () => {
+    // `[Symbol.asyncIterator]` is named `__@asyncIterator@<id>`, with a fresh id per program.
+    const m = 'listProjects(): Promise<AsyncIterable<ProjectResult>>;';
+    const r = compare({ extraMethods: m }, { extraMethods: m });
+    expect(r.decision).toBe('none');
+  });
+
+  it('a new value for a string constant is no change', () => {
+    const r = compare(
+      { extraExports: 'export declare const SPEC_HASH: "sha256:aaa";' },
+      { extraExports: 'export declare const SPEC_HASH: "sha256:bbb";' }
+    );
+    expect(r.decision).toBe('none');
+  });
+
+  it('identical builds exporting a runtime class constructor value report no change', () => {
+    const ctor = 'export declare const Client: { new (): HubClientBase } & typeof HubClientBase;';
+    const r = compare({ extraExports: ctor }, { extraExports: ctor });
+    expect(r.decision).toBe('none');
+  });
+
+  it('a removed ./operations export is breaking', () => {
+    const r = compare(
+      {
+        operationsExtra: 'export declare function buildOperationUrl(operationId: string): string;',
+      },
+      {}
+    );
+    expect(r.decision).toBe('breaking');
+    expect(r.removedExports).toEqual(['./operations: buildOperationUrl']);
+  });
+
+  it('a removed ./spec-metadata export is breaking', () => {
+    const r = compare(
+      {
+        specMetadataExtra:
+          'export declare function hasOperationMetadata(operationId: string): boolean;',
+      },
+      {}
+    );
+    expect(r.decision).toBe('breaking');
+    expect(r.removedExports).toEqual(['./spec-metadata: hasOperationMetadata']);
   });
 
   it('removing an optional request property is breaking (object literals are excess-checked)', () => {

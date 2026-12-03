@@ -52,6 +52,8 @@ const ENTRIES: Record<string, string> = {
   '.': 'index',
   './logger': 'logger',
   './fn': 'fn/index',
+  './operations': 'operations',
+  './spec-metadata': 'spec-metadata',
 };
 
 /** Names declared on HubCore are runtime plumbing, not operations. */
@@ -214,8 +216,8 @@ function diffInputPaths(
   const oldOpen = oldChecker.getIndexInfosOfType(oldType).length > 0;
   const newOpen = newObj ? newChecker.getIndexInfosOfType(newObj).length > 0 : false;
   for (const p of oldChecker.getPropertiesOfType(oldType)) {
-    const path = `${prefix}.${p.getName()}`;
-    const np = newObj ? newObj.getProperty(p.getName()) : undefined;
+    const path = `${prefix}.${stableName(p)}`;
+    const np = newObj ? propertyByStableName(newChecker, newObj, stableName(p)) : undefined;
     if (!np) {
       // Removed key: breaking unless either side accepts any key at this path (an index
       // signature on the new side still accepts it; one on the old side means it was never a
@@ -234,6 +236,23 @@ function diffInputPaths(
       next
     );
   }
+}
+
+/**
+ * A property name that is stable across the two programs. Compiler-generated symbol members
+ * (`__@asyncIterator@10355`) get a fresh id per program; drop the id so both builds agree.
+ */
+function stableName(p: ts.Symbol): string {
+  return p.getName().replace(/^(__@[A-Za-z]+)@\d+$/, '$1');
+}
+
+/** The property of `t` whose {@link stableName} is `name`. */
+function propertyByStableName(
+  checker: ts.TypeChecker,
+  t: ts.Type,
+  name: string
+): ts.Symbol | undefined {
+  return t.getProperty(name) ?? checker.getPropertiesOfType(t).find((q) => stableName(q) === name);
 }
 
 type Category = 'array' | 'object' | 'callable' | `primitive:${number}`;
@@ -258,6 +277,18 @@ function matchBranch(
   newChecker: ts.TypeChecker,
   candidates: readonly ts.Type[]
 ): ts.Type | undefined {
+  // Assignability alone can pick the wrong branch: `{ from?, limit? }` is assignable to its
+  // sibling `{ limit? }`. A branch with the same property names and discriminant is the
+  // same branch.
+  const names = (checker: ts.TypeChecker, t: ts.Type) =>
+    t.flags & ts.TypeFlags.Object
+      ? checker.getPropertiesOfType(t).map(stableName).sort().join(',') + discriminant(checker, t)
+      : undefined;
+  const partNames = names(oldChecker, part);
+  if (partNames !== undefined) {
+    const sameShape = candidates.filter((c) => names(newChecker, c) === partNames);
+    if (sameShape.length === 1) return sameShape[0];
+  }
   const assignable = candidates.find((c) => {
     try {
       return newChecker.isTypeAssignableTo(part, c) || newChecker.isTypeAssignableTo(c, part);
@@ -379,7 +410,7 @@ function resultPaths(
   }
   if (checker.getIndexInfosOfType(t).length) open.add(prefix);
   for (const p of checker.getPropertiesOfType(t)) {
-    const path = `${prefix}.${p.getName()}`;
+    const path = `${prefix}.${stableName(p)}`;
     paths.add(path);
     resultPaths(checker, checker.getTypeOfSymbol(p), path, paths, open, depth - 1, next);
   }
@@ -585,7 +616,18 @@ export function compareApis(baselineDir: string, currentDir: string): CompatRepo
     // A primitive value (a `string` constant such as SPEC_HASH) has only the primitive's
     // apparent members (`charAt`, `[Symbol.iterator]`, ...); compare the value type as a whole.
     if (!(oldType.flags & ts.TypeFlags.Object) || !(newType.flags & ts.TypeFlags.Object)) {
-      if (!oldType.getCallSignatures().length) {
+      // A `const` string such as SPEC_HASH or a version constant is typed as its literal value.
+      // A new value is not an API change: callers can only have relied on it being a string.
+      const literal = ts.TypeFlags.StringLiteral | ts.TypeFlags.NumberLiteral;
+      if (
+        oldType.flags & literal &&
+        newType.flags & literal &&
+        (oldType.flags & literal) === (newType.flags & literal)
+      )
+        return;
+      // A runtime class constructor (`new (...) => HubClient & typeof HubClientBase`) is nominal:
+      // two copies never match. Its API is compared method by method instead.
+      if (!oldType.getCallSignatures().length && !hasNominalMembers(oldSide.checker, oldType)) {
         assign(nw, o, { list: 'breakingSignatures', item: label });
         same(o, nw, { list: 'compatibleSignatures', item: label });
       }
@@ -783,6 +825,10 @@ export function compareApis(baselineDir: string, currentDir: string): CompatRepo
           `compat check setup failed: ${ts.flattenDiagnosticMessageText(d.messageText, '\n')}`
         );
       }
+        console.error(
+          checks[line - header.length].line,
+          ts.flattenDiagnosticMessageText(d.messageText, '\n').slice(0, 600)
+        );
       failedLines.add(line - header.length);
     }
     for (const i of failedLines) {
