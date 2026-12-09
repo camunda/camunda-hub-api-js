@@ -1,6 +1,6 @@
 {
   "repo": "camunda/camunda-hub",
-  "ref": "jwulf/public-api-x-cli",
-  "commit": "26bf96242bfd999c4710560a11affe50f8675724",
+  "ref": "main",
+  "commit": "8232d92d5dd67d50a68e3497e284a535ac965b09",
   "specDir": "restapi/public-api/src/main/resources/openapi/v2"
 }

@@ -5380,7 +5380,7 @@ export type SearchMembersResponse = SearchMembersResponses[keyof SearchMembersRe
 
 // branding-plugin generated
 // schemaVersion=2.1.0
-// specHash=sha256:8ff6d15d7a688acc17fa54a6bbf0dda72a4047fd31135dce8bbf7d02f8bc2b7b
+// specHash=sha256:9555a9bc26f8c896b10aa73ef46f77a1fb91fba983b100209a63333fc6cefc95
 
 export function assertConstraint(value: string, label: string, c: { pattern?: string; minLength?: number; maxLength?: number }) {
   if (c.pattern && !(new RegExp(c.pattern, 'u').test(value))) throw new Error(`[31mInvalid pattern for ${label}: '${value}'.[0m Needs to match: ${JSON.stringify(c)}
