@@ -5,6 +5,7 @@
  *
  * ```ts
  * import {
+ *   getComponentSchema,
  *   getOperationMetadata,
  *   specMetadata,
  * } from '@camunda8/hub-api/spec-metadata';
