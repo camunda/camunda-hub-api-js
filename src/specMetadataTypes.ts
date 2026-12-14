@@ -8,11 +8,46 @@
  * @module
  */
 
-/** A query parameter of an operation. */
+/**
+ * A JSON Schema (OpenAPI 3 schema object), deep-cloned from the spec. `$ref`s are
+ * left intact as `#/components/schemas/<name>` and resolve against
+ * {@link SpecMetadata.schemas} (see `getComponentSchema` / `resolveSchemaRef`).
+ */
+export interface SpecJsonSchema {
+  readonly $ref?: string;
+  readonly type?: string;
+  readonly format?: string;
+  readonly description?: string;
+  readonly example?: unknown;
+  readonly enum?: readonly unknown[];
+  readonly properties?: { readonly [name: string]: SpecJsonSchema };
+  readonly required?: readonly string[];
+  readonly items?: SpecJsonSchema;
+  readonly allOf?: readonly SpecJsonSchema[];
+  readonly oneOf?: readonly SpecJsonSchema[];
+  readonly anyOf?: readonly SpecJsonSchema[];
+  readonly additionalProperties?: boolean | SpecJsonSchema;
+  readonly [keyword: string]: unknown;
+}
+
+/** A query parameter of an operation, with its documentation (bundler schemaVersion 2.2.0+). */
 export interface SpecOperationQueryParam {
   readonly name: string;
   readonly required: boolean;
+  /** Parameter description. */
+  readonly description?: string;
+  /** Parameter `example`. */
+  readonly example?: unknown;
+  /** Parameter `examples` map. */
+  readonly examples?: { readonly [name: string]: unknown };
+  /** Parameter schema; `$ref`s resolve against {@link SpecMetadata.schemas}. */
+  readonly schema?: SpecJsonSchema;
   readonly [field: string]: unknown;
+}
+
+/** Documentation of a path or query parameter (bundler schemaVersion 2.2.0+). */
+export interface SpecOperationParameter extends SpecOperationQueryParam {
+  readonly in: 'path' | 'query';
 }
 
 /** CLI command naming of an operation (bundler metadata schemaVersion 2.1.0+). */
@@ -61,6 +96,11 @@ export interface SpecOperationMetadata<Id extends string = string> {
   /** Names of the path parameters. */
   readonly pathParams: readonly string[];
   readonly queryParams: readonly SpecOperationQueryParam[];
+  /**
+   * Documentation of every path and query parameter, in declaration order: `description`,
+   * `example(s)` and `schema`.
+   */
+  readonly parameters: readonly SpecOperationParameter[];
   /** For union request bodies: the component schema names of the variants. */
   readonly requestBodyUnionRefs: readonly string[];
   readonly optionalTenantIdInBody: boolean;
@@ -70,9 +110,15 @@ export interface SpecOperationMetadata<Id extends string = string> {
   readonly sourceFile: string;
   /** Content types of the request body; empty when there is none. */
   readonly requestBodyContentTypes: readonly string[];
-  /** Component schema name of the request body, when it is a `$ref`. */
+  /**
+   * Component schema name of the request body, when it is a `$ref`. Resolve it with
+   * `getComponentSchema` (a key of {@link SpecMetadata.schemas}).
+   */
   readonly requestBodySchemaRef?: string;
-  /** Component schema name of the JSON success response, when it is a `$ref`. */
+  /**
+   * Component schema name of the JSON success response, when it is a `$ref`. Resolve it
+   * with `getComponentSchema` (a key of {@link SpecMetadata.schemas}).
+   */
   readonly successResponseSchemaRef?: string;
   /** HTTP status of the success response. */
   readonly successStatus?: number;
@@ -98,6 +144,13 @@ export interface SpecMetadata<Id extends string = string> {
   readonly specHash: string;
   /** Every operation of the spec. */
   readonly operations: readonly SpecOperationMetadata<Id>[];
+  /**
+   * Component schemas keyed by name: the transitive closure of every schema an operation's
+   * request body, success response, union variants or parameters reference. Every
+   * `#/components/schemas/<name>` `$ref` inside resolves within this map (recursion stays a
+   * `$ref`, so walkers must guard against cycles).
+   */
+  readonly schemas: { readonly [name: string]: SpecJsonSchema };
   /** Integrity counters. */
   readonly integrity?: { readonly [counter: string]: number };
   /**

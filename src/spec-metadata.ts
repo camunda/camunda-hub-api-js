@@ -13,6 +13,9 @@
  * const op = getOperationMetadata('searchProjects');
  * op.summary; // 'Search projects'
  * op.cli?.command; // ['projects', 'search']
+ * const body = getComponentSchema(op.requestBodySchemaRef!);
+ * Object.keys(body?.properties ?? {}); // ['page', 'sort', 'filter']
+ * op.parameters; // [{ name, in, required, description, schema }, …]
  * ```
  *
  * Operations are keyed by their spec `operationId` (note: `HubClient` methods,
@@ -22,12 +25,14 @@
  * @module
  */
 import { type SpecOperationId, specMetadata } from './gen/specMetadata.gen';
-import type { SpecOperationMetadata } from './specMetadataTypes';
+import type { SpecJsonSchema, SpecOperationMetadata } from './specMetadataTypes';
 
 export type {
+  SpecJsonSchema,
   SpecMetadata,
   SpecOperationCli,
   SpecOperationMetadata,
+  SpecOperationParameter,
   SpecOperationQueryParam,
 } from './specMetadataTypes';
 export type { SpecOperationId };
@@ -55,4 +60,30 @@ export function getOperationMetadata<Id extends SpecOperationId>(
   const op = index().get(id);
   if (!op) throw new Error(`Unknown operation: ${String(id)}`);
   return op as SpecOperationMetadata<SpecOperationId> & { readonly operationId: Id };
+}
+
+const COMPONENT_REF_PREFIX = '#/components/schemas/';
+
+/**
+ * A component schema by name (e.g. an operation's `requestBodySchemaRef` or
+ * `successResponseSchemaRef`), or `undefined` when there is none.
+ */
+export function getComponentSchema(name: string): SpecJsonSchema | undefined {
+  return Object.hasOwn(specMetadata.schemas, name) ? specMetadata.schemas[name] : undefined;
+}
+
+/**
+ * Resolves a schema that is a `$ref` to a component schema (following chains of `$ref`s).
+ * Returns any other schema unchanged, and `undefined` for a `$ref` that does not resolve.
+ */
+export function resolveSchemaRef(schema: SpecJsonSchema): SpecJsonSchema | undefined {
+  let current: SpecJsonSchema | undefined = schema;
+  const seen = new Set<string>();
+  while (current?.$ref !== undefined) {
+    const ref: string = current.$ref;
+    if (!ref.startsWith(COMPONENT_REF_PREFIX) || seen.has(ref)) return undefined;
+    seen.add(ref);
+    current = getComponentSchema(ref.slice(COMPONENT_REF_PREFIX.length));
+  }
+  return current;
 }
