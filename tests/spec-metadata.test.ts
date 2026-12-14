@@ -3,8 +3,10 @@ import path from 'node:path';
 import { describe, expect, expectTypeOf, it } from 'vitest';
 import { operations } from '../src/operations';
 import {
+  getComponentSchema,
   getOperationMetadata,
   hasOperationMetadata,
+  resolveSchemaRef,
   type SpecOperationCli,
   type SpecOperationId,
   specMetadata,
@@ -83,5 +85,41 @@ describe('spec metadata (./spec-metadata)', () => {
   it('./operations does not load the spec metadata', () => {
     const src = fs.readFileSync(path.join(root, 'src/operations.ts'), 'utf8');
     expect(src).not.toMatch(/specMetadata|spec-metadata/);
+  });
+
+  it('resolves a search request body schema to its top-level fields', () => {
+    const op = getOperationMetadata('searchProjects');
+    expect(op.requestBodySchemaRef).toBe('ProjectSearchQuery');
+    const body = getComponentSchema(op.requestBodySchemaRef ?? '');
+    expect(Object.keys(body?.properties ?? {})).toEqual(
+      expect.arrayContaining(['page', 'sort', 'filter'])
+    );
+    const filterRef = body?.properties?.filter?.allOf?.[0];
+    expect(filterRef?.$ref).toBe('#/components/schemas/ProjectFilter');
+    expect(resolveSchemaRef(filterRef ?? {})).toBe(getComponentSchema('ProjectFilter'));
+    expect(getComponentSchema(op.successResponseSchemaRef ?? '')).toBeDefined();
+    expect(getComponentSchema('toString')).toBeUndefined();
+    expect(resolveSchemaRef({ $ref: '#/components/schemas/NoSuchSchema' })).toBeUndefined();
+  });
+
+  it('documents path and query parameters', () => {
+    const [assetKey] = getOperationMetadata('searchCatalogAssetProjectUsages').parameters;
+    expect(assetKey).toMatchObject({ name: 'assetKey', in: 'path', required: true });
+    expect(assetKey?.description).toBeTruthy();
+    expect(resolveSchemaRef(assetKey?.schema ?? {})).toBeDefined();
+    const [id] = getOperationMetadata('getClusterUsageMetrics').queryParams;
+    expect(id).toMatchObject({ name: 'id', required: true, schema: { type: 'string' } });
+    expect(id?.description).toBeTruthy();
+  });
+
+  it('resolves every component $ref within the schemas map', () => {
+    const refs = JSON.stringify(specMetadata).match(/#\/components\/schemas\/[^"]+/g) ?? [];
+    expect(refs.length).toBeGreaterThan(0);
+    for (const ref of new Set(refs)) {
+      expect(getComponentSchema(ref.slice('#/components/schemas/'.length)), ref).toBeDefined();
+    }
+    expect(Object.keys(specMetadata.schemas)).toHaveLength(
+      specMetadata.integrity?.totalSchemas ?? -1
+    );
   });
 });

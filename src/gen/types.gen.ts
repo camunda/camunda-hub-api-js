@@ -5379,7 +5379,7 @@ export type SearchMembersResponse = SearchMembersResponses[keyof SearchMembersRe
 
 
 // branding-plugin generated
-// schemaVersion=2.1.0
+// schemaVersion=2.2.0
 // specHash=sha256:8ff6d15d7a688acc17fa54a6bbf0dda72a4047fd31135dce8bbf7d02f8bc2b7b
 
 export function assertConstraint(value: string, label: string, c: { pattern?: string; minLength?: number; maxLength?: number }) {
