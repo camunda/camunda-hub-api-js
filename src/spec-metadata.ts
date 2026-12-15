@@ -34,6 +34,7 @@ import { specMetadata } from './gen/specMetadata.gen';
 import { type SpecOperationId, specOperationsMetadata } from './gen/specOperations.gen';
 import type { SpecOperationMetadata } from './specMetadataTypes';
 
+export { getComponentSchema, resolveSchemaRef } from './spec-schemas';
 export type {
   SpecJsonSchema,
   SpecMetadata,
@@ -50,7 +51,6 @@ export type { SpecOperationId };
  * schema functions (also available from `./spec-schemas`) to keep bundles small.
  */
 export { specMetadata };
-export { getComponentSchema, resolveSchemaRef } from './spec-schemas';
 
 let byId: Map<string, SpecOperationMetadata<SpecOperationId>> | undefined;
 
