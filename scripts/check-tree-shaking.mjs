@@ -54,10 +54,13 @@ const HEAVY = {
   './operations buildOperationRequest': 32 * 1024,
   // `./spec-metadata` is camunda-schema-bundler's spec-metadata.json passed through
   // verbatim; every export reaches that one data object. Measured ~74 KB min on
-  // introduction.
-  './spec-metadata specMetadata': 96 * 1024,
-  './spec-metadata getOperationMetadata': 96 * 1024,
-  './spec-metadata hasOperationMetadata': 96 * 1024,
+  // introduction, ~165 KB min (~22 KB gz) once it carried every component schema
+  // and parameter docs (#14, camunda-schema-bundler 2.8.0).
+  './spec-metadata specMetadata': 224 * 1024,
+  './spec-metadata getOperationMetadata': 224 * 1024,
+  './spec-metadata hasOperationMetadata': 224 * 1024,
+  './spec-metadata getComponentSchema': 224 * 1024,
+  './spec-metadata resolveSchemaRef': 224 * 1024,
   // The core is also re-exported from the root; same budget as in `./fn` (FN.coreBudget).
   '. createHubCore': 160 * 1024,
   '. HubCore': 160 * 1024,
