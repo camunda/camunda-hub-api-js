@@ -1,3 +1,10 @@
+# [0.4.0](https://github.com/camunda/camunda-hub-api-js/compare/v0.3.0...v0.4.0) (2026-12-15)
+
+
+### Features
+
+* split spec metadata into operations and schemas so it tree-shakes ([#18](https://github.com/camunda/camunda-hub-api-js/issues/18)) ([eeeef11](https://github.com/camunda/camunda-hub-api-js/commit/eeeef11ad8372ac0b837f4607d9d81b582a4a290)), closes [#17](https://github.com/camunda/camunda-hub-api-js/issues/17)
+
 # [0.3.0](https://github.com/camunda/camunda-hub-api-js/compare/v0.2.0...v0.3.0) (2026-12-15)
 
 
