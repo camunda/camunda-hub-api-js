@@ -1,3 +1,10 @@
+# [0.3.0](https://github.com/camunda/camunda-hub-api-js/compare/v0.2.0...v0.3.0) (2026-12-15)
+
+
+### Features
+
+* export component schemas and parameter docs in ./spec-metadata ([#15](https://github.com/camunda/camunda-hub-api-js/issues/15)) ([6e328da](https://github.com/camunda/camunda-hub-api-js/commit/6e328dadad8f3de37b7856fc69abe012d0829aa7))
+
 # [0.2.0](https://github.com/camunda/camunda-hub-api-js/compare/v0.1.0...v0.2.0) (2026-12-01)
 
 
