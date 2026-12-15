@@ -136,21 +136,17 @@ export interface SpecOperationMetadata<Id extends string = string> {
   readonly [field: string]: unknown;
 }
 
-/** The spec metadata document emitted by camunda-schema-bundler. */
-export interface SpecMetadata<Id extends string = string> {
+/**
+ * The spec metadata document without its component schemas: what
+ * `getOperationMetadata` / `hasOperationMetadata` load.
+ */
+export interface SpecMetadataWithoutSchemas<Id extends string = string> {
   /** Version of the metadata format. */
   readonly schemaVersion: string;
   /** SHA-256 hash of the upstream spec the SDK was generated from. */
   readonly specHash: string;
   /** Every operation of the spec. */
   readonly operations: readonly SpecOperationMetadata<Id>[];
-  /**
-   * Component schemas keyed by name: the transitive closure of every schema an operation's
-   * request body, success response, union variants or parameters reference. Every
-   * `#/components/schemas/<name>` `$ref` inside resolves within this map (recursion stays a
-   * `$ref`, so walkers must guard against cycles).
-   */
-  readonly schemas: { readonly [name: string]: SpecJsonSchema };
   /** Integrity counters. */
   readonly integrity?: { readonly [counter: string]: number };
   /**
@@ -158,4 +154,15 @@ export interface SpecMetadata<Id extends string = string> {
    * `deprecatedEnumMembers`, `semanticProviders`, …), passed through as emitted.
    */
   readonly [section: string]: unknown;
+}
+
+/** The spec metadata document emitted by camunda-schema-bundler. */
+export interface SpecMetadata<Id extends string = string> extends SpecMetadataWithoutSchemas<Id> {
+  /**
+   * Component schemas keyed by name: the transitive closure of every schema an operation's
+   * request body, success response, union variants or parameters reference. Every
+   * `#/components/schemas/<name>` `$ref` inside resolves within this map (recursion stays a
+   * `$ref`, so walkers must guard against cycles).
+   */
+  readonly schemas: { readonly [name: string]: SpecJsonSchema };
 }

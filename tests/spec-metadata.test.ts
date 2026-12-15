@@ -11,6 +11,7 @@ import {
   type SpecOperationId,
   specMetadata,
 } from '../src/spec-metadata';
+import * as specSchemas from '../src/spec-schemas';
 
 const root = path.join(__dirname, '..');
 const bundled = JSON.parse(
@@ -121,5 +122,28 @@ describe('spec metadata (./spec-metadata)', () => {
     expect(Object.keys(specMetadata.schemas)).toHaveLength(
       specMetadata.integrity?.totalSchemas ?? -1
     );
+  });
+
+  it('./spec-schemas exports the same schema functions and the schemas map', () => {
+    expect(specSchemas.getComponentSchema).toBe(getComponentSchema);
+    expect(specSchemas.resolveSchemaRef).toBe(resolveSchemaRef);
+    expect(specSchemas.schemas).toBe(specMetadata.schemas);
+    expect(specSchemas.schemas).toEqual(bundled.schemas);
+    expect(specSchemas.getComponentSchema('ProjectFilter')).toBeDefined();
+    expect(specSchemas.getComponentSchema('toString')).toBeUndefined();
+    expect(specSchemas.resolveSchemaRef({ $ref: '#/components/schemas/ProjectFilter' })).toBe(
+      specSchemas.schemas.ProjectFilter
+    );
+    expectTypeOf(specSchemas.schemas.x).toEqualTypeOf<specSchemas.SpecJsonSchema>();
+  });
+
+  it('keeps operations and schemas in separate modules so they tree-shake', () => {
+    const src = (f: string) => fs.readFileSync(path.join(root, f), 'utf8');
+    const ops = src('src/gen/specOperations.gen.ts');
+    expect(ops).not.toMatch(/"schemas"\s*:/);
+    expect(src('src/gen/specSchemas.gen.ts')).not.toMatch(/"operations"\s*:/);
+    expect(src('src/spec-schemas.ts')).not.toMatch(/specMetadata\.gen|specOperations\.gen/);
+    // Operation lookups read the operations module, never the combined object.
+    expect(src('src/spec-metadata.ts')).not.toMatch(/specMetadata\.(operations|schemas)/);
   });
 });

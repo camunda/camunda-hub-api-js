@@ -23,26 +23,39 @@
  * and the `./operations` map, spell `XML` as `Xml`). This subpath is separate from
  * `./operations` so that importing the routing map alone does not load it.
  *
+ * The data is split so that it tree-shakes: `getOperationMetadata` and
+ * `hasOperationMetadata` load only the operations, `getComponentSchema` and
+ * `resolveSchemaRef` (re-exported from `./spec-schemas`) only the component
+ * schemas, and `specMetadata` both.
+ *
  * @module
  */
-import { type SpecOperationId, specMetadata } from './gen/specMetadata.gen';
-import type { SpecJsonSchema, SpecOperationMetadata } from './specMetadataTypes';
+import { specMetadata } from './gen/specMetadata.gen';
+import { type SpecOperationId, specOperationsMetadata } from './gen/specOperations.gen';
+import type { SpecOperationMetadata } from './specMetadataTypes';
 
+export { getComponentSchema, resolveSchemaRef } from './spec-schemas';
 export type {
   SpecJsonSchema,
   SpecMetadata,
+  SpecMetadataWithoutSchemas,
   SpecOperationCli,
   SpecOperationMetadata,
   SpecOperationParameter,
   SpecOperationQueryParam,
 } from './specMetadataTypes';
 export type { SpecOperationId };
+/**
+ * The whole spec metadata document, operations AND component schemas. Importing it
+ * pulls in everything; prefer {@link getOperationMetadata} (operations only) or the
+ * schema functions (also available from `./spec-schemas`) to keep bundles small.
+ */
 export { specMetadata };
 
 let byId: Map<string, SpecOperationMetadata<SpecOperationId>> | undefined;
 
 function index(): Map<string, SpecOperationMetadata<SpecOperationId>> {
-  byId ??= new Map(specMetadata.operations.map((op) => [op.operationId, op]));
+  byId ??= new Map(specOperationsMetadata.operations.map((op) => [op.operationId, op]));
   return byId;
 }
 
@@ -61,30 +74,4 @@ export function getOperationMetadata<Id extends SpecOperationId>(
   const op = index().get(id);
   if (!op) throw new Error(`Unknown operation: ${String(id)}`);
   return op as SpecOperationMetadata<SpecOperationId> & { readonly operationId: Id };
-}
-
-const COMPONENT_REF_PREFIX = '#/components/schemas/';
-
-/**
- * A component schema by name (e.g. an operation's `requestBodySchemaRef` or
- * `successResponseSchemaRef`), or `undefined` when there is none.
- */
-export function getComponentSchema(name: string): SpecJsonSchema | undefined {
-  return Object.hasOwn(specMetadata.schemas, name) ? specMetadata.schemas[name] : undefined;
-}
-
-/**
- * Resolves a schema that is a `$ref` to a component schema (following chains of `$ref`s).
- * Returns any other schema unchanged, and `undefined` for a `$ref` that does not resolve.
- */
-export function resolveSchemaRef(schema: SpecJsonSchema): SpecJsonSchema | undefined {
-  let current: SpecJsonSchema | undefined = schema;
-  const seen = new Set<string>();
-  while (current?.$ref !== undefined) {
-    const ref: string = current.$ref;
-    if (!ref.startsWith(COMPONENT_REF_PREFIX) || seen.has(ref)) return undefined;
-    seen.add(ref);
-    current = getComponentSchema(ref.slice(COMPONENT_REF_PREFIX.length));
-  }
-  return current;
 }
