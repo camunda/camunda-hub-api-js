@@ -25,6 +25,7 @@ const ENTRIES: Record<string, string> = {
   './logger': 'src/logger.ts',
   './operations': 'src/operations.ts',
   './spec-metadata': 'src/spec-metadata.ts',
+  './spec-schemas': 'src/spec-schemas.ts',
   './fn': 'src/fn/index.ts',
 };
 

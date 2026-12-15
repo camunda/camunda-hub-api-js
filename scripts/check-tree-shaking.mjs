@@ -34,6 +34,9 @@ const DEFAULT_BUDGET = 8 * 1024;
  * if they ever got eagerly pulled in, these would jump to ~930 KB and trip.
  */
 const CLIENT_BUDGET = 600 * 1024;
+/** Budgets of the split spec metadata (see HEAVY): one part, and both parts. */
+const SPEC_PART_BUDGET = 112 * 1024;
+const SPEC_COMBINED_BUDGET = 224 * 1024;
 const HEAVY = {
   // Issue #537's headline acceptance criterion: importing only `isSdkError` must
   // cost about 0.2 KB, not 24 KB. Pin it well under the default budget so the
@@ -53,14 +56,20 @@ const HEAVY = {
   './operations buildOperationUrl': 32 * 1024,
   './operations buildOperationRequest': 32 * 1024,
   // `./spec-metadata` is camunda-schema-bundler's spec-metadata.json passed through
-  // verbatim; every export reaches that one data object. Measured ~74 KB min on
-  // introduction, ~165 KB min (~22 KB gz) once it carried every component schema
-  // and parameter docs (#14, camunda-schema-bundler 2.8.0).
-  './spec-metadata specMetadata': 224 * 1024,
-  './spec-metadata getOperationMetadata': 224 * 1024,
-  './spec-metadata hasOperationMetadata': 224 * 1024,
-  './spec-metadata getComponentSchema': 224 * 1024,
-  './spec-metadata resolveSchemaRef': 224 * 1024,
+  // verbatim, split by kind (#17) so each export reaches only its part:
+  //  - operations (+ hash, semantic keys, unions, …): ~82 KB min (~10.7 KB gz);
+  //  - component schemas (#14, camunda-schema-bundler 2.8.0): ~87 KB min (~12.2 KB gz);
+  //  - `specMetadata`, the combined document: ~169 KB min (~22 KB gz).
+  // SPEC_PART_BUDGET stays well below the combined size, so an operation export
+  // that reached the schemas again (or vice versa) trips the gate.
+  './spec-metadata specMetadata': SPEC_COMBINED_BUDGET,
+  './spec-metadata getOperationMetadata': SPEC_PART_BUDGET,
+  './spec-metadata hasOperationMetadata': SPEC_PART_BUDGET,
+  './spec-metadata getComponentSchema': SPEC_PART_BUDGET,
+  './spec-metadata resolveSchemaRef': SPEC_PART_BUDGET,
+  './spec-schemas schemas': SPEC_PART_BUDGET,
+  './spec-schemas getComponentSchema': SPEC_PART_BUDGET,
+  './spec-schemas resolveSchemaRef': SPEC_PART_BUDGET,
   // The core is also re-exported from the root; same budget as in `./fn` (FN.coreBudget).
   '. createHubCore': 160 * 1024,
   '. HubCore': 160 * 1024,
