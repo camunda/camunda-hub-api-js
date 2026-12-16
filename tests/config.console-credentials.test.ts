@@ -85,6 +85,16 @@ describe('Console credential set (CAMUNDA_CONSOLE_CLIENT_*)', () => {
       expect(config.tokenAudience).toBe('console-aud');
     });
 
+    it('reflects the resolved Console audience in effective/__raw and survives rehydration', () => {
+      const { config, effective } = hydrateConfig({
+        env: { ...CONSOLE, CAMUNDA_CONSOLE_OAUTH_AUDIENCE: 'console-aud' },
+      });
+      expect(effective.CAMUNDA_HUB_TOKEN_AUDIENCE).toBe('console-aud');
+      expect(config.__raw.CAMUNDA_HUB_TOKEN_AUDIENCE).toBe('console-aud');
+      const again = hydrateConfig({ env: {}, overrides: { ...effective } });
+      expect(again.config.tokenAudience).toBe('console-aud');
+    });
+
     it('ignores CAMUNDA_CONSOLE_OAUTH_AUDIENCE with the cluster set', () => {
       const { config } = hydrateConfig({
         env: { ...CLUSTER, CAMUNDA_CONSOLE_OAUTH_AUDIENCE: 'console-aud' },

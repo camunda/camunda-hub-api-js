@@ -551,6 +551,14 @@ export function hydrateConfig(options: HydrateOptions = {}): HydratedConfigurati
     throw new CamundaConfigurationError(errors);
   }
 
+  // Audience precedence: explicit CAMUNDA_HUB_TOKEN_AUDIENCE > CAMUNDA_CONSOLE_OAUTH_AUDIENCE
+  // (Console set only) > schema default. Resolved into rawMap before the effective/redacted
+  // maps are built so config dumps and rehydration reflect the audience actually used.
+  rawMap.CAMUNDA_HUB_TOKEN_AUDIENCE =
+    provided.CAMUNDA_HUB_TOKEN_AUDIENCE ||
+    (useConsoleSet && rawMap.CAMUNDA_CONSOLE_OAUTH_AUDIENCE?.trim()) ||
+    reqStr('CAMUNDA_HUB_TOKEN_AUDIENCE');
+
   // Build effective map (string values) & redacted
   for (const k of allKeys()) {
     const val = rawMap[k];
@@ -577,12 +585,7 @@ export function hydrateConfig(options: HydrateOptions = {}): HydratedConfigurati
   }
   const config: HubConfig = {
     restAddress: _restAddress,
-    // Audience precedence: explicit CAMUNDA_HUB_TOKEN_AUDIENCE > CAMUNDA_CONSOLE_OAUTH_AUDIENCE
-    // (Console set only) > schema default.
-    tokenAudience:
-      provided.CAMUNDA_HUB_TOKEN_AUDIENCE ||
-      (useConsoleSet && rawMap.CAMUNDA_CONSOLE_OAUTH_AUDIENCE?.trim()) ||
-      reqStr('CAMUNDA_HUB_TOKEN_AUDIENCE'),
+    tokenAudience: rawMap.CAMUNDA_HUB_TOKEN_AUDIENCE,
     httpRetry: {
       maxAttempts: reqInt('CAMUNDA_SDK_HTTP_RETRY_MAX_ATTEMPTS'),
       baseDelayMs: reqInt('CAMUNDA_SDK_HTTP_RETRY_BASE_DELAY_MS'),
