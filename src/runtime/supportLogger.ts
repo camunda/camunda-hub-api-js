@@ -46,7 +46,11 @@ function safeStringify(obj: any, indentation = 2) {
 }
 
 // Sensitive key elision – we rely on raw env config values.
-const SENSITIVE_KEYS = ['CAMUNDA_CLIENT_SECRET', 'CAMUNDA_MTLS_KEY_PASSPHRASE'];
+const SENSITIVE_KEYS = [
+  'CAMUNDA_CLIENT_SECRET',
+  'CAMUNDA_CONSOLE_CLIENT_SECRET',
+  'CAMUNDA_MTLS_KEY_PASSPHRASE',
+];
 function obscureSensitiveInfo(raw: Record<string, string | undefined>) {
   const redacted: Record<string, string | undefined> = {};
   for (const [k, v] of Object.entries(raw)) {
@@ -165,6 +169,7 @@ export function writeSupportLogPreamble(logger: SupportLogger, config: HubConfig
     const raw = config.__raw || {};
     const obscured = obscureSensitiveInfo(raw);
     logger.log(`/** Configuration */\n${safeStringify(obscured)}\n`, false);
+    logger.log(`OAuth credential set: ${config.oauth?.credentialSet ?? 'cluster'}`, false);
   } catch {
     /* swallow */
   }

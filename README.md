@@ -55,6 +55,25 @@ CAMUNDA_CLIENT_SECRET=***
 # CAMUNDA_HUB_TOKEN_AUDIENCE=api.cloud.camunda.io                # default
 ```
 
+Console's Organization management > API page emits an organization-level client as `CAMUNDA_CONSOLE_*` variables. You can paste that block as is; it is used in preference to `CAMUNDA_CLIENT_*`, so one environment can hold both a cluster client and a Console client:
+
+```bash
+CAMUNDA_HUB_ADDRESS=https://hub.camunda.io
+CAMUNDA_CONSOLE_CLIENT_ID=***
+CAMUNDA_CONSOLE_CLIENT_SECRET=***
+CAMUNDA_OAUTH_URL=https://login.cloud.camunda.io/oauth/token
+CAMUNDA_CONSOLE_BASE_URL=https://api.cloud.camunda.io   # Console API; ignored, NOT the Hub address
+CAMUNDA_CONSOLE_OAUTH_AUDIENCE=api.cloud.camunda.io
+```
+
+| Setting        | Used first                       | Fallback                                                      |
+| -------------- | -------------------------------- | ------------------------------------------------------------- |
+| client id      | `CAMUNDA_CONSOLE_CLIENT_ID`      | `CAMUNDA_CLIENT_ID`                                           |
+| client secret  | `CAMUNDA_CONSOLE_CLIENT_SECRET`  | `CAMUNDA_CLIENT_SECRET`                                       |
+| token audience | `CAMUNDA_CONSOLE_OAUTH_AUDIENCE` | `CAMUNDA_HUB_TOKEN_AUDIENCE` (default `api.cloud.camunda.io`) |
+
+The set is chosen as a whole: when both `CAMUNDA_CONSOLE_CLIENT_ID` and `CAMUNDA_CONSOLE_CLIENT_SECRET` are set, the Console set is used; when neither is set, `CAMUNDA_CLIENT_*` is used as before. Setting only one of the Console pair is a configuration error. `CAMUNDA_CONSOLE_OAUTH_AUDIENCE` applies only to the Console set, and an explicit `CAMUNDA_HUB_TOKEN_AUDIENCE` still wins over it. The chosen set (`console` or `cluster`) appears in the debug config log and the support log. `CAMUNDA_CONSOLE_BASE_URL` is the Console API, not a Hub address, and is never used for `CAMUNDA_HUB_ADDRESS` (SaaS Hub is `https://hub.camunda.io`).
+
 For Self-Managed, point `CAMUNDA_OAUTH_URL` at your identity provider's token endpoint and set `CAMUNDA_HUB_TOKEN_AUDIENCE` to the audience your Hub instance expects (for example `web-modeler-public-api`).
 
 `CAMUNDA_HUB_ADDRESS` is normalized to end in `/api/v2`. Set `CAMUNDA_HUB_ADDRESS_EXACT=true` to use the address as given, for gateways or reverse proxies that rewrite the base path.
@@ -70,7 +89,7 @@ The Hub API requires a bearer JWT on every request.
 | `OAUTH`                 | Fetches a token with the OAuth 2.0 client credentials grant from `CAMUNDA_OAUTH_URL`, caches it in memory (and optionally on disk via `CAMUNDA_OAUTH_CACHE_DIR`, Node only), and refreshes it before expiry. Concurrent requests share one refresh. |
 | `NONE` (default)        | Sends no `Authorization` header. Use this behind a gateway that injects credentials, or add your own header with a custom `fetch`.                                                                                                                  |
 
-When `CAMUNDA_CLIENT_ID` and `CAMUNDA_CLIENT_SECRET` are set and `CAMUNDA_AUTH_STRATEGY` is not, the client uses `OAUTH`.
+When a client id and secret are set (`CAMUNDA_CLIENT_*` or `CAMUNDA_CONSOLE_CLIENT_*`) and `CAMUNDA_AUTH_STRATEGY` is not, the client uses `OAUTH`.
 
 ### Programmatic Overrides
 

@@ -249,7 +249,12 @@ export class HubCore {
       try {
         const last = (globalThis as any).__CAMUNDA_SDK_LAST_CONFIG;
         const redacted = last?.toRedactedObject ? last.toRedactedObject() : undefined;
-        return redacted ? ['config.hydrated', { config: redacted }] : ['config.hydrated'];
+        return redacted
+          ? [
+              'config.hydrated',
+              { config: redacted, credentialSet: this._config.oauth.credentialSet },
+            ]
+          : ['config.hydrated', { credentialSet: this._config.oauth.credentialSet }];
       } catch {
         return ['config.hydrated'];
       }
@@ -355,7 +360,12 @@ export class HubCore {
       try {
         const last = (globalThis as any).__CAMUNDA_SDK_LAST_CONFIG;
         const redacted = last?.toRedactedObject ? last.toRedactedObject() : undefined;
-        return redacted ? ['config.reconfigured', { config: redacted }] : ['config.reconfigured'];
+        return redacted
+          ? [
+              'config.reconfigured',
+              { config: redacted, credentialSet: this._config.oauth.credentialSet },
+            ]
+          : ['config.reconfigured', { credentialSet: this._config.oauth.credentialSet }];
       } catch {
         return ['config.reconfigured'];
       }

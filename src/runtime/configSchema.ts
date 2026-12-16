@@ -6,7 +6,7 @@ export const SCHEMA = {
   CAMUNDA_HUB_ADDRESS: {
     type: 'string',
     default: 'http://localhost:8088/api/v2',
-    doc: 'Base address of your Camunda Hub instance (SaaS or Self-Managed). The /api/v2 suffix is appended automatically unless already present (see CAMUNDA_HUB_ADDRESS_EXACT).',
+    doc: 'Base address of your Camunda Hub instance (SaaS: https://hub.camunda.io; or Self-Managed). The /api/v2 suffix is appended automatically unless already present (see CAMUNDA_HUB_ADDRESS_EXACT). CAMUNDA_CONSOLE_BASE_URL (the Console API, https://api.cloud.camunda.io) is not a Hub address and is never used for it.',
   },
   CAMUNDA_HUB_ADDRESS_EXACT: {
     type: 'boolean',
@@ -35,14 +35,27 @@ export const SCHEMA = {
   },
   CAMUNDA_CLIENT_ID: {
     type: 'string',
-    doc: 'OAuth client id (required when CAMUNDA_AUTH_STRATEGY=OAUTH).',
+    doc: 'OAuth client id (required when CAMUNDA_AUTH_STRATEGY=OAUTH, unless the Console credential set CAMUNDA_CONSOLE_CLIENT_ID/CAMUNDA_CONSOLE_CLIENT_SECRET is used).',
     requiredWhen: { key: 'CAMUNDA_AUTH_STRATEGY', equals: 'OAUTH' },
   },
   CAMUNDA_CLIENT_SECRET: {
     type: 'string',
     secret: true,
-    doc: 'OAuth client secret (required when CAMUNDA_AUTH_STRATEGY=OAUTH).',
+    doc: 'OAuth client secret (required when CAMUNDA_AUTH_STRATEGY=OAUTH, unless the Console credential set is used).',
     requiredWhen: { key: 'CAMUNDA_AUTH_STRATEGY', equals: 'OAUTH' },
+  },
+  CAMUNDA_CONSOLE_CLIENT_ID: {
+    type: 'string',
+    doc: 'Console (organization-level) API client id, as emitted by Console > Organization management > API. When both CAMUNDA_CONSOLE_CLIENT_ID and CAMUNDA_CONSOLE_CLIENT_SECRET are set, this credential set is used instead of CAMUNDA_CLIENT_ID/CAMUNDA_CLIENT_SECRET. Setting only one of the pair is a configuration error.',
+  },
+  CAMUNDA_CONSOLE_CLIENT_SECRET: {
+    type: 'string',
+    secret: true,
+    doc: 'Console (organization-level) API client secret. See CAMUNDA_CONSOLE_CLIENT_ID.',
+  },
+  CAMUNDA_CONSOLE_OAUTH_AUDIENCE: {
+    type: 'string',
+    doc: 'Token audience used with the Console credential set (CAMUNDA_CONSOLE_CLIENT_*). Ignored for CAMUNDA_CLIENT_*. An explicitly set CAMUNDA_HUB_TOKEN_AUDIENCE takes precedence.',
   },
   CAMUNDA_OAUTH_URL: {
     type: 'string',

@@ -69,6 +69,11 @@ export interface HubConfig {
   tokenAudience: string;
   httpRetry: { maxAttempts: number; baseDelayMs: number; maxDelayMs: number }; // generic HTTP operation retry policy
   oauth: {
+    /**
+     * Which credential set supplied clientId/clientSecret: `console`
+     * (CAMUNDA_CONSOLE_CLIENT_*) or `cluster` (CAMUNDA_CLIENT_*).
+     */
+    credentialSet: 'console' | 'cluster';
     clientId?: string;
     clientSecret?: string;
     oauthUrl: string;
@@ -402,12 +407,34 @@ export function hydrateConfig(options: HydrateOptions = {}): HydratedConfigurati
   // explicitly set a strategy and OAuth URL + client id + secret are all present,
   // infer OAUTH. Consolidated here so there is exactly one place that decides the
   // strategy (previously duplicated as a pre-typed-env pass over envInput).
+  // Credential set selection (#19): the Console set (CAMUNDA_CONSOLE_CLIENT_*) is
+  // chosen as a whole when both id and secret are present; otherwise the cluster
+  // names (CAMUNDA_CLIENT_*) are used exactly as before. Half a Console pair is an
+  // error (reported below); ids and secrets are never mixed across sets.
+  const consoleId = rawMap.CAMUNDA_CONSOLE_CLIENT_ID?.trim() || undefined;
+  const consoleSecret = rawMap.CAMUNDA_CONSOLE_CLIENT_SECRET?.trim() || undefined;
+  const useConsoleSet = !!(consoleId && consoleSecret);
+  const credentialSet: 'console' | 'cluster' = useConsoleSet ? 'console' : 'cluster';
+  const selectedId = useConsoleSet ? consoleId : rawMap.CAMUNDA_CLIENT_ID?.trim() || undefined;
+  const selectedSecret = useConsoleSet
+    ? consoleSecret
+    : rawMap.CAMUNDA_CLIENT_SECRET?.trim() || undefined;
+  if (!!consoleId !== !!consoleSecret) {
+    const missing = consoleId ? 'CAMUNDA_CONSOLE_CLIENT_SECRET' : 'CAMUNDA_CONSOLE_CLIENT_ID';
+    const present = consoleId ? 'CAMUNDA_CONSOLE_CLIENT_ID' : 'CAMUNDA_CONSOLE_CLIENT_SECRET';
+    errors.push({
+      code: ConfigErrorCode.CONFIG_MISSING_REQUIRED,
+      key: missing,
+      message: `Incomplete Console credential set: ${present} is set but ${missing} is missing. Set both, or neither to use CAMUNDA_CLIENT_ID/CAMUNDA_CLIENT_SECRET.`,
+    });
+  }
+
   if (
     !userSetStrategy &&
     rawMap.CAMUNDA_AUTH_STRATEGY === 'NONE' &&
     rawMap.CAMUNDA_OAUTH_URL?.trim() &&
-    rawMap.CAMUNDA_CLIENT_ID?.trim() &&
-    rawMap.CAMUNDA_CLIENT_SECRET?.trim()
+    selectedId &&
+    selectedSecret
   ) {
     rawMap.CAMUNDA_AUTH_STRATEGY = 'OAUTH';
   }
@@ -462,6 +489,8 @@ export function hydrateConfig(options: HydrateOptions = {}): HydratedConfigurati
   for (const k of allKeys()) {
     const req = requiredWhenMeta(k as EnvVarKey);
     if (req) {
+      // The cluster pair is not required when the Console set supplies credentials.
+      if (useConsoleSet && (k === 'CAMUNDA_CLIENT_ID' || k === 'CAMUNDA_CLIENT_SECRET')) continue;
       const condValue = rawMap[req.key]?.trim().toUpperCase();
       if (condValue === req.equals) {
         const origin = (baseEnv[k] ?? overrides[k] ?? '').toString().trim();
@@ -548,15 +577,21 @@ export function hydrateConfig(options: HydrateOptions = {}): HydratedConfigurati
   }
   const config: HubConfig = {
     restAddress: _restAddress,
-    tokenAudience: reqStr('CAMUNDA_HUB_TOKEN_AUDIENCE'),
+    // Audience precedence: explicit CAMUNDA_HUB_TOKEN_AUDIENCE > CAMUNDA_CONSOLE_OAUTH_AUDIENCE
+    // (Console set only) > schema default.
+    tokenAudience:
+      provided.CAMUNDA_HUB_TOKEN_AUDIENCE ||
+      (useConsoleSet && rawMap.CAMUNDA_CONSOLE_OAUTH_AUDIENCE?.trim()) ||
+      reqStr('CAMUNDA_HUB_TOKEN_AUDIENCE'),
     httpRetry: {
       maxAttempts: reqInt('CAMUNDA_SDK_HTTP_RETRY_MAX_ATTEMPTS'),
       baseDelayMs: reqInt('CAMUNDA_SDK_HTTP_RETRY_BASE_DELAY_MS'),
       maxDelayMs: reqInt('CAMUNDA_SDK_HTTP_RETRY_MAX_DELAY_MS'),
     },
     oauth: {
-      clientId: rawMap.CAMUNDA_CLIENT_ID?.trim() || undefined,
-      clientSecret: rawMap.CAMUNDA_CLIENT_SECRET?.trim() || undefined,
+      credentialSet,
+      clientId: selectedId,
+      clientSecret: selectedSecret,
       oauthUrl: reqStr('CAMUNDA_OAUTH_URL'),
       grantType: reqStr('CAMUNDA_OAUTH_GRANT_TYPE'),
       scope: rawMap.CAMUNDA_OAUTH_SCOPE?.trim() || undefined,
