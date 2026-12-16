@@ -40,6 +40,37 @@
 <pre><code class="bash"><span class="hl-4">CAMUNDA_HUB_ADDRESS</span><span class="hl-1">=</span><span class="hl-2">https://</span><span class="hl-1">&lt;</span><span class="hl-2">your-hub-host</span><span class="hl-1">&gt;   </span><span class="hl-5"># /api/v2 is appended automatically</span><br/><span class="hl-4">CAMUNDA_AUTH_STRATEGY</span><span class="hl-1">=</span><span class="hl-2">OAUTH</span><br/><span class="hl-4">CAMUNDA_CLIENT_ID</span><span class="hl-1">=</span><span class="hl-2">***</span><br/><span class="hl-4">CAMUNDA_CLIENT_SECRET</span><span class="hl-1">=</span><span class="hl-2">***</span><br/><span class="hl-5"># CAMUNDA_OAUTH_URL=https://login.cloud.camunda.io/oauth/token   # default</span><br/><span class="hl-5"># CAMUNDA_HUB_TOKEN_AUDIENCE=api.cloud.camunda.io                # default</span>
 </code><button type="button">Copy</button></pre>
 
+<p>Console's Organization management &gt; API page emits an organization-level client as <code>CAMUNDA_CONSOLE_*</code> variables. You can paste that block as is; it is used in preference to <code>CAMUNDA_CLIENT_*</code>, so one environment can hold both a cluster client and a Console client:</p>
+<pre><code class="bash"><span class="hl-4">CAMUNDA_HUB_ADDRESS</span><span class="hl-1">=</span><span class="hl-2">https://hub.camunda.io</span><br/><span class="hl-4">CAMUNDA_CONSOLE_CLIENT_ID</span><span class="hl-1">=</span><span class="hl-2">***</span><br/><span class="hl-4">CAMUNDA_CONSOLE_CLIENT_SECRET</span><span class="hl-1">=</span><span class="hl-2">***</span><br/><span class="hl-4">CAMUNDA_OAUTH_URL</span><span class="hl-1">=</span><span class="hl-2">https://login.cloud.camunda.io/oauth/token</span><br/><span class="hl-4">CAMUNDA_CONSOLE_BASE_URL</span><span class="hl-1">=</span><span class="hl-2">https://api.cloud.camunda.io</span><span class="hl-1">   </span><span class="hl-5"># Console API; ignored, NOT the Hub address</span><br/><span class="hl-4">CAMUNDA_CONSOLE_OAUTH_AUDIENCE</span><span class="hl-1">=</span><span class="hl-2">api.cloud.camunda.io</span>
+</code><button type="button">Copy</button></pre>
+
+<table>
+<thead>
+<tr>
+<th>Setting</th>
+<th>Used first</th>
+<th>Fallback</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>client id</td>
+<td><code>CAMUNDA_CONSOLE_CLIENT_ID</code></td>
+<td><code>CAMUNDA_CLIENT_ID</code></td>
+</tr>
+<tr>
+<td>client secret</td>
+<td><code>CAMUNDA_CONSOLE_CLIENT_SECRET</code></td>
+<td><code>CAMUNDA_CLIENT_SECRET</code></td>
+</tr>
+<tr>
+<td>token audience</td>
+<td><code>CAMUNDA_HUB_TOKEN_AUDIENCE</code> (explicit)</td>
+<td><code>CAMUNDA_CONSOLE_OAUTH_AUDIENCE</code> (Console set only), then <code>api.cloud.camunda.io</code></td>
+</tr>
+</tbody>
+</table>
+<p>The set is chosen as a whole: when both <code>CAMUNDA_CONSOLE_CLIENT_ID</code> and <code>CAMUNDA_CONSOLE_CLIENT_SECRET</code> are set, the Console set is used; when neither is set, <code>CAMUNDA_CLIENT_*</code> is used as before. Setting only one of the Console pair is a configuration error. <code>CAMUNDA_CONSOLE_OAUTH_AUDIENCE</code> applies only to the Console set, and an explicit <code>CAMUNDA_HUB_TOKEN_AUDIENCE</code> still wins over it. The chosen set (<code>console</code> or <code>cluster</code>) appears in the debug config log and the support log. <code>CAMUNDA_CONSOLE_BASE_URL</code> is the Console API, not a Hub address, and is never used for <code>CAMUNDA_HUB_ADDRESS</code> (SaaS Hub is <code>https://hub.camunda.io</code>).</p>
 <p>For Self-Managed, point <code>CAMUNDA_OAUTH_URL</code> at your identity provider's token endpoint and set <code>CAMUNDA_HUB_TOKEN_AUDIENCE</code> to the audience your Hub instance expects (for example <code>web-modeler-public-api</code>).</p>
 <p><code>CAMUNDA_HUB_ADDRESS</code> is normalized to end in <code>/api/v2</code>. Set <code>CAMUNDA_HUB_ADDRESS_EXACT=true</code> to use the address as given, for gateways or reverse proxies that rewrite the base path.</p>
 <p>Every supported variable, with its default, is listed in <a href="media/CONFIG_REFERENCE.md">documentation/CONFIG_REFERENCE.md</a>.</p>
@@ -63,7 +94,7 @@
 </tr>
 </tbody>
 </table>
-<p>When <code>CAMUNDA_CLIENT_ID</code> and <code>CAMUNDA_CLIENT_SECRET</code> are set and <code>CAMUNDA_AUTH_STRATEGY</code> is not, the client uses <code>OAUTH</code>.</p>
+<p>When a client id and secret are set (<code>CAMUNDA_CLIENT_*</code> or <code>CAMUNDA_CONSOLE_CLIENT_*</code>) and <code>CAMUNDA_AUTH_STRATEGY</code> is not, the client uses <code>OAUTH</code>.</p>
 <h3 id="programmatic-overrides" class="tsd-anchor-link">Programmatic Overrides<a href="#programmatic-overrides" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="assets/icons.svg#icon-anchor"></use></svg></a></h3>
 <p>Pass <code>config</code> to override any environment value. Explicit values win over the environment.</p>
 <!-- snippet-source: examples/readme.ts | regions: ReadmeOverrides -->
