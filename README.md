@@ -66,11 +66,11 @@ CAMUNDA_CONSOLE_BASE_URL=https://api.cloud.camunda.io   # Console API; ignored, 
 CAMUNDA_CONSOLE_OAUTH_AUDIENCE=api.cloud.camunda.io
 ```
 
-| Setting        | Used first                       | Fallback                                                      |
-| -------------- | -------------------------------- | ------------------------------------------------------------- |
-| client id      | `CAMUNDA_CONSOLE_CLIENT_ID`      | `CAMUNDA_CLIENT_ID`                                           |
-| client secret  | `CAMUNDA_CONSOLE_CLIENT_SECRET`  | `CAMUNDA_CLIENT_SECRET`                                       |
-| token audience | `CAMUNDA_CONSOLE_OAUTH_AUDIENCE` | `CAMUNDA_HUB_TOKEN_AUDIENCE` (default `api.cloud.camunda.io`) |
+| Setting        | Used first                              | Fallback                                                                         |
+| -------------- | --------------------------------------- | -------------------------------------------------------------------------------- |
+| client id      | `CAMUNDA_CONSOLE_CLIENT_ID`             | `CAMUNDA_CLIENT_ID`                                                              |
+| client secret  | `CAMUNDA_CONSOLE_CLIENT_SECRET`         | `CAMUNDA_CLIENT_SECRET`                                                          |
+| token audience | `CAMUNDA_HUB_TOKEN_AUDIENCE` (explicit) | `CAMUNDA_CONSOLE_OAUTH_AUDIENCE` (Console set only), then `api.cloud.camunda.io` |
 
 The set is chosen as a whole: when both `CAMUNDA_CONSOLE_CLIENT_ID` and `CAMUNDA_CONSOLE_CLIENT_SECRET` are set, the Console set is used; when neither is set, `CAMUNDA_CLIENT_*` is used as before. Setting only one of the Console pair is a configuration error. `CAMUNDA_CONSOLE_OAUTH_AUDIENCE` applies only to the Console set, and an explicit `CAMUNDA_HUB_TOKEN_AUDIENCE` still wins over it. The chosen set (`console` or `cluster`) appears in the debug config log and the support log. `CAMUNDA_CONSOLE_BASE_URL` is the Console API, not a Hub address, and is never used for `CAMUNDA_HUB_ADDRESS` (SaaS Hub is `https://hub.camunda.io`).
 

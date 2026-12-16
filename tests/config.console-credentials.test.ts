@@ -142,14 +142,16 @@ describe('Console credential set (CAMUNDA_CONSOLE_CLIENT_*)', () => {
     });
 
     it('is not echoed in the half-pair configuration error', () => {
+      let caught: unknown;
       try {
         hydrateConfig({
           env: { CAMUNDA_CONSOLE_CLIENT_SECRET: 'console-secret-value' },
         });
-        throw new Error('expected failure');
       } catch (e) {
-        expect(String((e as Error).message)).not.toContain('console-secret-value');
+        caught = e;
       }
+      expect(caught).toBeInstanceOf(CamundaConfigurationError);
+      expect(String((caught as Error).message)).not.toContain('console-secret-value');
     });
   });
 });
