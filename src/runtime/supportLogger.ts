@@ -45,19 +45,22 @@ function safeStringify(obj: any, indentation = 2) {
   }
 }
 
-// Sensitive key elision – we rely on raw env config values.
-const SENSITIVE_KEYS = [
+// Sensitive key elision. Kept as a literal (importing the schema would pull it
+// into every bundle via the logger); a test asserts it equals the schema's
+// `secret: true` keys, so a newly added secret cannot be forgotten here.
+export const SENSITIVE_KEYS: readonly string[] = [
   'CAMUNDA_CLIENT_SECRET',
   'CAMUNDA_CONSOLE_CLIENT_SECRET',
   'CAMUNDA_MTLS_KEY_PASSPHRASE',
+  'CAMUNDA_MTLS_KEY',
 ];
-// Never reveal a prefix unless at least twice its length stays hidden: a
-// short secret is masked completely (same guarantee as the config redactor).
+// Never reveal a prefix unless at least twice its length stays hidden: secrets
+// of 11 chars or fewer are masked completely; longer ones show 4 chars.
 export function obscureSensitiveInfo(raw: Record<string, string | undefined>) {
   const redacted: Record<string, string | undefined> = {};
   for (const [k, v] of Object.entries(raw)) {
     if (v && SENSITIVE_KEYS.includes(k)) {
-      if (v.length <= 8) {
+      if (v.length <= 11) {
         redacted[k] = '*'.repeat(v.length);
         continue;
       }
