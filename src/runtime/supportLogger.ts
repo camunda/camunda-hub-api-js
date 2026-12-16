@@ -51,10 +51,16 @@ const SENSITIVE_KEYS = [
   'CAMUNDA_CONSOLE_CLIENT_SECRET',
   'CAMUNDA_MTLS_KEY_PASSPHRASE',
 ];
-function obscureSensitiveInfo(raw: Record<string, string | undefined>) {
+// Never reveal a prefix unless at least twice its length stays hidden: a
+// short secret is masked completely (same guarantee as the config redactor).
+export function obscureSensitiveInfo(raw: Record<string, string | undefined>) {
   const redacted: Record<string, string | undefined> = {};
   for (const [k, v] of Object.entries(raw)) {
     if (v && SENSITIVE_KEYS.includes(k)) {
+      if (v.length <= 8) {
+        redacted[k] = '*'.repeat(v.length);
+        continue;
+      }
       const prefix = v.slice(0, 4);
       const omitted = Math.max(0, v.length - 4);
       redacted[k] = `${prefix}...[${omitted} chars omitted]`;
