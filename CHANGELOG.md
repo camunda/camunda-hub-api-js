@@ -1,3 +1,10 @@
+# [0.5.0](https://github.com/camunda/camunda-hub-api-js/compare/v0.4.0...v0.5.0) (2026-12-16)
+
+
+### Features
+
+* **config:** accept Console API client credentials (CAMUNDA_CONSOLE_CLIENT_*) for Hub tokens ([#20](https://github.com/camunda/camunda-hub-api-js/issues/20)) ([42966ee](https://github.com/camunda/camunda-hub-api-js/commit/42966ee44a3cec495455a6778d728b0f36a9e0d4)), closes [#19](https://github.com/camunda/camunda-hub-api-js/issues/19)
+
 # [0.4.0](https://github.com/camunda/camunda-hub-api-js/compare/v0.3.0...v0.4.0) (2026-12-15)
 
 
