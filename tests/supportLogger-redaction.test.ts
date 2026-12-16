@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { SCHEMA, isSecret, type EnvVarKey } from '../src/runtime/configSchema';
-import { SENSITIVE_KEYS, obscureSensitiveInfo } from '../src/runtime/supportLogger';
+import { type EnvVarKey, isSecret, SCHEMA } from '../src/runtime/configSchema';
+import { obscureSensitiveInfo, SENSITIVE_KEYS } from '../src/runtime/supportLogger';
 
 describe('support log redaction', () => {
   it('redacts exactly the schema secret keys', () => {
