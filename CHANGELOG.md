@@ -1,3 +1,10 @@
+## [0.5.1](https://github.com/camunda/camunda-hub-api-js/compare/v0.5.0...v0.5.1) (2026-12-22)
+
+
+### Bug Fixes
+
+* **auth:** fail closed when the token fetch fails ([#22](https://github.com/camunda/camunda-hub-api-js/issues/22)) ([7c2ad6a](https://github.com/camunda/camunda-hub-api-js/commit/7c2ad6a4d84d70107421f2bbca480abc38a95348)), closes [#11](https://github.com/camunda/camunda-hub-api-js/issues/11)
+
 # [0.5.0](https://github.com/camunda/camunda-hub-api-js/compare/v0.4.0...v0.5.0) (2026-12-16)
 
 
