@@ -12,7 +12,8 @@
 // Only the operations you import end up in your bundle.
 import { createClient } from '../gen/client/client.gen';
 import type { Client } from '../gen/client/types.gen';
-import { createAuthFacade } from './auth';
+import { type AuthHeadersContext, createAuthFacade, type HeadersHook } from './auth';
+import { withAuthRetry } from './authRetryFetch';
 import { type Clock, createLiveClock } from './clock';
 import type { EnvOverrides } from './configSchema';
 import { normalizeError } from './errors';
@@ -201,9 +202,12 @@ export class HubCore {
         mirrorToLog: true,
       });
     }
+    // Bind this transport to the auth facade created for it below, so an in-flight
+    // request never picks up the facade of a later configure().
+    const authBinding = this._authRetryFetch();
     this._client = createClient({
       baseUrl: this._config.restAddress,
-      fetch: this._fetch,
+      fetch: authBinding.fetch,
       throwOnError: opts.throwOnError !== false,
     });
     // Unsafe diagnostic level warning
@@ -216,7 +220,8 @@ export class HubCore {
     installAuthInterceptor(
       this._client,
       () => this._config.auth.strategy,
-      () => this._auth.getAuthHeaders()
+      () => authBinding.auth().getAuthHeaders(),
+      () => authBinding.auth().hasHeadersHooks()
     );
     this._auth = createAuthFacade(this._config, {
       fetch: this._fetch,
@@ -230,6 +235,7 @@ export class HubCore {
           ? () => getCorrelation()
           : undefined,
     });
+    authBinding.bind(this._auth);
     this._validation.update(this._config.validation);
     this._validation.attachLogger(this._log);
     // Support logger initialization (after config hydration & before major components start emitting)
@@ -314,15 +320,19 @@ export class HubCore {
         mirrorToLog: true,
       });
     }
+    // Bind this transport to the auth facade created for it below, so an in-flight
+    // request never picks up the facade of a later configure().
+    const authBinding = this._authRetryFetch();
     this._client = createClient({
       baseUrl: this._config.restAddress,
-      fetch: this._fetch,
+      fetch: authBinding.fetch,
       throwOnError: next.throwOnError !== false,
     });
     installAuthInterceptor(
       this._client,
       () => this._config.auth.strategy,
-      () => this._auth.getAuthHeaders()
+      () => authBinding.auth().getAuthHeaders(),
+      () => authBinding.auth().hasHeadersHooks()
     );
     // Update logger level / transport if provided, else apply config log level
     if (next.log?.level) this._log.setLevel(next.log.level);
@@ -340,6 +350,7 @@ export class HubCore {
           ? () => getCorrelation()
           : undefined,
     });
+    authBinding.bind(this._auth);
     this._validation.update(this._config.validation);
     this._validation.attachLogger(this._log);
     // Re-init support logger only if it was disabled and now enabled (avoid overwriting custom injected instance)
@@ -382,10 +393,36 @@ export class HubCore {
   clearAuthCache(opts?: { disk?: boolean; memory?: boolean }) {
     this._auth.clearCache(opts);
   }
-  onAuthHeaders(
-    h: (headers: Record<string, string>) => Record<string, string> | Promise<Record<string, string>>
-  ) {
+  /**
+   * Register a hook that supplies or adjusts request headers (e.g. a bearer token from your
+   * own token source). It runs before each request, also with auth strategy NONE.
+   *
+   * If a request using these headers gets `401 Unauthorized`, the hook runs again with
+   * `{ reason: 'unauthorized' }` as second argument — refresh the token then — and the
+   * request is retried once with the new headers. A second `401` is returned to the caller.
+   * Hooks that ignore the second argument keep working.
+   */
+  onAuthHeaders(h: HeadersHook) {
     this._auth.registerHeadersHook(h);
+  }
+
+  /** Transport fetch with the one-shot `401` retry for `onAuthHeaders` hooks. */
+  private _authRetryFetch() {
+    let bound: ReturnType<typeof createAuthFacade> | undefined;
+    const auth = () => {
+      if (!bound) throw new Error('auth facade not bound to transport');
+      return bound;
+    };
+    return {
+      auth,
+      bind: (facade: ReturnType<typeof createAuthFacade>) => {
+        bound = facade;
+      },
+      fetch: withAuthRetry(this._fetch, {
+        hasHeadersHooks: () => auth().hasHeadersHooks(),
+        getAuthHeaders: (ctx?: AuthHeadersContext) => auth().getAuthHeaders(ctx),
+      }),
+    };
   }
 
   /** @internal ValidationManager is internal; tests may reach via (client as any)._validation */

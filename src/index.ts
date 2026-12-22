@@ -13,6 +13,7 @@ export {
   isOk,
   type Result,
 } from './resultClient';
+export type { AuthHeadersContext, HeadersHook } from './runtime/auth';
 export {
   type Clock,
   createLiveClock,

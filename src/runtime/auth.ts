@@ -46,8 +46,18 @@ export interface AuthTokenCacheEntry {
   audience?: string;
 }
 
-type HeadersHook = (
-  headers: Record<string, string>
+/**
+ * Context passed to an `onAuthHeaders` hook. `reason: 'unauthorized'` means the server
+ * rejected the previous attempt with `401`: refresh the token (e.g. `forceRefresh`). The
+ * request is then retried once with the returned headers.
+ */
+export interface AuthHeadersContext {
+  reason: 'unauthorized';
+}
+
+export type HeadersHook = (
+  headers: Record<string, string>,
+  context?: AuthHeadersContext
 ) => Promise<Record<string, string>> | Record<string, string>;
 
 /** Internal singleflight & state */
@@ -338,7 +348,8 @@ class OAuthManager {
 }
 
 export interface AuthFacade {
-  getAuthHeaders(): Promise<Record<string, string>>;
+  getAuthHeaders(context?: AuthHeadersContext): Promise<Record<string, string>>;
+  hasHeadersHooks(): boolean;
   forceRefresh(): Promise<string | undefined>;
   clearCache(opts?: { disk?: boolean; memory?: boolean }): void;
   registerHeadersHook(h: HeadersHook): void;
@@ -402,12 +413,12 @@ export function createAuthFacade(
     }
   }
   return {
-    async getAuthHeaders() {
+    async getAuthHeaders(context?: AuthHeadersContext) {
       const h: Record<string, string> = {};
       if (oauth) h.Authorization = `Bearer ${await oauth.getToken(withAgent)}`;
       let acc = h;
       for (const hook of hooks) {
-        acc = await hook(acc);
+        acc = context ? await hook(acc, context) : await hook(acc);
       }
       return acc;
     },
@@ -417,6 +428,9 @@ export function createAuthFacade(
     },
     clearCache(opts) {
       if (oauth) oauth.clearCache(opts);
+    },
+    hasHeadersHooks() {
+      return hooks.length > 0;
     },
     registerHeadersHook(h) {
       hooks.push(h);
