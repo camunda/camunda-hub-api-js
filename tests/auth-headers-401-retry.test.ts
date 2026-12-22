@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
-import { createHubClient } from '../src';
 import type { AuthHeadersContext } from '../src';
+import { createHubClient } from '../src';
 
 const BASE = 'https://mock.local';
 

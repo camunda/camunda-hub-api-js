@@ -13,6 +13,7 @@ export {
   isOk,
   type Result,
 } from './resultClient';
+export type { AuthHeadersContext, HeadersHook } from './runtime/auth';
 export {
   type Clock,
   createLiveClock,
@@ -33,7 +34,6 @@ export {
   CamundaValidationError,
   isSdkError,
 } from './runtime/errors';
-export type { AuthHeadersContext, HeadersHook } from './runtime/auth';
 export { createHubCore, HubCore, type HubOptions } from './runtime/hubCore';
 export type { CreateLoggerOptions } from './runtime/logger';
 // Pagination engine: the low-level escape hatch (`nextPageRequest`, `paginate`)
