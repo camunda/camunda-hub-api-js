@@ -67,6 +67,18 @@ export function isSdkError(e: unknown): e is SdkError {
 export function normalizeError(err: unknown, ctx?: { opId?: string }): SdkError {
   if (isSdkError(err)) return err as SdkError;
   const e: any = err || {};
+  // Auth failure raised by the auth layer before the request was sent (e.g. the token
+  // fetch failed). Classified before cancellation (a token timeout's message mentions
+  // "abort") and before HTTP (its status belongs to the token endpoint).
+  if (e?.name === 'CamundaAuthError') {
+    const aErr = new Error(e.message || 'Authentication error') as AuthSdkError;
+    aErr.name = 'AuthSdkError';
+    aErr.status = e.status;
+    aErr.code = e.code;
+    aErr.cause = e;
+    if (e.stack) aErr.stack = e.stack;
+    return aErr;
+  }
   // Explicit cancellation (AbortController / manual cancel) classification FIRST so we don't
   // downgrade into generic NetworkSdkError.
   if (
@@ -83,17 +95,6 @@ export function normalizeError(err: unknown, ctx?: { opId?: string }): SdkError 
     if (e?.message && !/Cancelled/i.test(e.message)) cErr.message = e.message;
     if (e?.stack) cErr.stack = e.stack;
     return cErr;
-  }
-  // Auth failure raised by the auth layer before the request was sent (e.g. the token
-  // fetch failed). Classified before HTTP: its status belongs to the token endpoint.
-  if (e?.name === 'CamundaAuthError') {
-    const aErr = new Error(e.message || 'Authentication error') as AuthSdkError;
-    aErr.name = 'AuthSdkError';
-    aErr.status = e.status;
-    aErr.code = e.code;
-    aErr.cause = e;
-    if (e.stack) aErr.stack = e.stack;
-    return aErr;
   }
   // HTTP classification
   if (typeof e.status === 'number') {

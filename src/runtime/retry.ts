@@ -86,6 +86,11 @@ export function createRetryExecutor(opts: CreateRetryOptions): RetryStrategy {
 export function defaultHttpClassifier(err: any): RetryClassification {
   if (err) {
     if (err.nonRetryable) return { retryable: false, reason: 'explicit-non-retryable' };
+    // Auth-layer failures already exhausted the OAuth retry budget; their status belongs to
+    // the token endpoint, so the HTTP loop must not multiply token requests.
+    if (err.name === 'CamundaAuthError' || err.name === 'AuthSdkError') {
+      return { retryable: false, reason: 'auth-error' };
+    }
     const msg = (err.message || '').toLowerCase();
     if (err.name === 'TypeError' && (msg.includes('fetch') || msg.includes('network'))) {
       return { retryable: true, reason: 'network-error' };
