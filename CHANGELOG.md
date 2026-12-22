@@ -1,3 +1,10 @@
+# [0.6.0](https://github.com/camunda/camunda-hub-api-js/compare/v0.5.1...v0.6.0) (2026-12-22)
+
+
+### Features
+
+* retry once with refreshed onAuthHeaders headers after a 401 ([#23](https://github.com/camunda/camunda-hub-api-js/issues/23)) ([10a3c9b](https://github.com/camunda/camunda-hub-api-js/commit/10a3c9b84d55af8b71669aad747e8c2b6ab14e1e)), closes [#21](https://github.com/camunda/camunda-hub-api-js/issues/21)
+
 ## [0.5.1](https://github.com/camunda/camunda-hub-api-js/compare/v0.5.0...v0.5.1) (2026-12-22)
 
 
