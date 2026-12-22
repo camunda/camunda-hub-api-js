@@ -1,9 +1,6 @@
-import type { AuthHeadersContext } from "./auth";
+import type { AuthHeadersContext } from './auth';
 
-type FetchLike = (
-  input: RequestInfo | URL,
-  init?: RequestInit,
-) => Promise<Response>;
+type FetchLike = (input: RequestInfo | URL, init?: RequestInit) => Promise<Response>;
 
 /**
  * Wraps the transport fetch so that a `401 Unauthorized` on a request whose headers came
@@ -17,28 +14,28 @@ export function withAuthRetry(
   baseFetch: FetchLike | undefined,
   deps: {
     hasHeadersHooks: () => boolean;
-    getAuthHeaders: (
-      ctx?: AuthHeadersContext,
-    ) => Promise<Record<string, string>>;
-  },
+    getAuthHeaders: (ctx?: AuthHeadersContext) => Promise<Record<string, string>>;
+  }
 ): FetchLike {
   const doFetch: FetchLike = (input, init) =>
     baseFetch ? baseFetch(input, init) : fetch(input, init);
   return async (input, init) => {
-    if (
-      !deps.hasHeadersHooks() ||
-      !(input instanceof Request) ||
-      init !== undefined
-    ) {
+    if (!deps.hasHeadersHooks() || !(input instanceof Request) || init !== undefined) {
       return doFetch(input, init);
     }
-    // Keep an unconsumed copy so the body can be sent again.
-    const replay = input.clone();
-    const response = await doFetch(input);
+    // Only small, replayable bodies are retried; streaming uploads (multipart, binary) are
+    // sent as is, so a teed copy never buffers a large upload.
+    if (input.body !== null && !isReplayableBody(input)) return doFetch(input);
+    // Read a replayable body once; both attempts are built from the same bytes, with no
+    // unread stream branch left behind on any exit.
+    const bytes = input.body !== null ? await input.arrayBuffer() : undefined;
+    const replay = (headers?: Headers) =>
+      new Request(input, { body: bytes, headers: headers ?? input.headers });
+    const response = await doFetch(replay());
     if (response.status !== 401) return response;
     let hdrs: Awaited<ReturnType<typeof deps.getAuthHeaders>>;
     try {
-      hdrs = await deps.getAuthHeaders({ reason: "unauthorized" });
+      hdrs = await deps.getAuthHeaders({ reason: 'unauthorized' });
     } catch (err) {
       releaseBody(response);
       throw err;
@@ -48,9 +45,9 @@ export function withAuthRetry(
     // Release the first response before retrying (never awaited: a cloned body's
     // cancellation can wait on an unread sibling branch indefinitely).
     releaseBody(response);
-    const h = new Headers(replay.headers);
-    h.set("Authorization", auth);
-    return doFetch(new Request(replay, { headers: h }));
+    const h = new Headers(input.headers);
+    h.set('Authorization', auth);
+    return doFetch(replay(h));
   };
 }
 
@@ -63,4 +60,14 @@ function releaseBody(response: Response): void {
   } catch {
     /* ignore: body locked or already consumed */
   }
+}
+
+/** JSON / text / form-urlencoded bodies: small, already serialised by the client. */
+function isReplayableBody(req: Request): boolean {
+  const ct = (req.headers.get('content-type') ?? '').toLowerCase();
+  return (
+    ct.includes('json') ||
+    ct.startsWith('text/') ||
+    ct.startsWith('application/x-www-form-urlencoded')
+  );
 }

@@ -202,9 +202,12 @@ export class HubCore {
         mirrorToLog: true,
       });
     }
+    // Bind this transport to the auth facade created for it below, so an in-flight
+    // request never picks up the facade of a later configure().
+    const authBinding = this._authRetryFetch();
     this._client = createClient({
       baseUrl: this._config.restAddress,
-      fetch: this._authRetryFetch(),
+      fetch: authBinding.fetch,
       throwOnError: opts.throwOnError !== false,
     });
     // Unsafe diagnostic level warning
@@ -217,8 +220,8 @@ export class HubCore {
     installAuthInterceptor(
       this._client,
       () => this._config.auth.strategy,
-      () => this._auth.getAuthHeaders(),
-      () => this._auth.hasHeadersHooks()
+      () => authBinding.auth().getAuthHeaders(),
+      () => authBinding.auth().hasHeadersHooks()
     );
     this._auth = createAuthFacade(this._config, {
       fetch: this._fetch,
@@ -232,6 +235,7 @@ export class HubCore {
           ? () => getCorrelation()
           : undefined,
     });
+    authBinding.bind(this._auth);
     this._validation.update(this._config.validation);
     this._validation.attachLogger(this._log);
     // Support logger initialization (after config hydration & before major components start emitting)
@@ -316,16 +320,19 @@ export class HubCore {
         mirrorToLog: true,
       });
     }
+    // Bind this transport to the auth facade created for it below, so an in-flight
+    // request never picks up the facade of a later configure().
+    const authBinding = this._authRetryFetch();
     this._client = createClient({
       baseUrl: this._config.restAddress,
-      fetch: this._authRetryFetch(),
+      fetch: authBinding.fetch,
       throwOnError: next.throwOnError !== false,
     });
     installAuthInterceptor(
       this._client,
       () => this._config.auth.strategy,
-      () => this._auth.getAuthHeaders(),
-      () => this._auth.hasHeadersHooks()
+      () => authBinding.auth().getAuthHeaders(),
+      () => authBinding.auth().hasHeadersHooks()
     );
     // Update logger level / transport if provided, else apply config log level
     if (next.log?.level) this._log.setLevel(next.log.level);
@@ -343,6 +350,7 @@ export class HubCore {
           ? () => getCorrelation()
           : undefined,
     });
+    authBinding.bind(this._auth);
     this._validation.update(this._config.validation);
     this._validation.attachLogger(this._log);
     // Re-init support logger only if it was disabled and now enabled (avoid overwriting custom injected instance)
@@ -400,10 +408,21 @@ export class HubCore {
 
   /** Transport fetch with the one-shot `401` retry for `onAuthHeaders` hooks. */
   private _authRetryFetch() {
-    return withAuthRetry(this._fetch, {
-      hasHeadersHooks: () => this._auth.hasHeadersHooks(),
-      getAuthHeaders: (ctx?: AuthHeadersContext) => this._auth.getAuthHeaders(ctx),
-    });
+    let bound: ReturnType<typeof createAuthFacade> | undefined;
+    const auth = () => {
+      if (!bound) throw new Error('auth facade not bound to transport');
+      return bound;
+    };
+    return {
+      auth,
+      bind: (facade: ReturnType<typeof createAuthFacade>) => {
+        bound = facade;
+      },
+      fetch: withAuthRetry(this._fetch, {
+        hasHeadersHooks: () => auth().hasHeadersHooks(),
+        getAuthHeaders: (ctx?: AuthHeadersContext) => auth().getAuthHeaders(ctx),
+      }),
+    };
   }
 
   /** @internal ValidationManager is internal; tests may reach via (client as any)._validation */
