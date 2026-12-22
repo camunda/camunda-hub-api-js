@@ -23,7 +23,10 @@ export interface ValidationSdkError extends Error {
 }
 
 export interface AuthSdkError extends Error {
+  /** HTTP status of the token endpoint response, when the token fetch failed with an HTTP error. */
   status?: number;
+  /** CamundaAuthErrorCode of the underlying auth failure (e.g. TOKEN_FETCH_FAILED). */
+  code?: string;
   cause?: unknown;
   name: 'AuthSdkError';
 }
@@ -64,6 +67,18 @@ export function isSdkError(e: unknown): e is SdkError {
 export function normalizeError(err: unknown, ctx?: { opId?: string }): SdkError {
   if (isSdkError(err)) return err as SdkError;
   const e: any = err || {};
+  // Auth failure raised by the auth layer before the request was sent (e.g. the token
+  // fetch failed). Classified before cancellation (a token timeout's message mentions
+  // "abort") and before HTTP (its status belongs to the token endpoint).
+  if (e?.name === 'CamundaAuthError') {
+    const aErr = new Error(e.message || 'Authentication error') as AuthSdkError;
+    aErr.name = 'AuthSdkError';
+    aErr.status = e.status;
+    aErr.code = e.code;
+    aErr.cause = e;
+    if (e.stack) aErr.stack = e.stack;
+    return aErr;
+  }
   // Explicit cancellation (AbortController / manual cancel) classification FIRST so we don't
   // downgrade into generic NetworkSdkError.
   if (
