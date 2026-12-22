@@ -23,7 +23,10 @@ export interface ValidationSdkError extends Error {
 }
 
 export interface AuthSdkError extends Error {
+  /** HTTP status of the token endpoint response, when the token fetch failed with an HTTP error. */
   status?: number;
+  /** CamundaAuthErrorCode of the underlying auth failure (e.g. TOKEN_FETCH_FAILED). */
+  code?: string;
   cause?: unknown;
   name: 'AuthSdkError';
 }
@@ -80,6 +83,17 @@ export function normalizeError(err: unknown, ctx?: { opId?: string }): SdkError 
     if (e?.message && !/Cancelled/i.test(e.message)) cErr.message = e.message;
     if (e?.stack) cErr.stack = e.stack;
     return cErr;
+  }
+  // Auth failure raised by the auth layer before the request was sent (e.g. the token
+  // fetch failed). Classified before HTTP: its status belongs to the token endpoint.
+  if (e?.name === 'CamundaAuthError') {
+    const aErr = new Error(e.message || 'Authentication error') as AuthSdkError;
+    aErr.name = 'AuthSdkError';
+    aErr.status = e.status;
+    aErr.code = e.code;
+    aErr.cause = e;
+    if (e.stack) aErr.stack = e.stack;
+    return aErr;
   }
   // HTTP classification
   if (typeof e.status === 'number') {

@@ -9,6 +9,14 @@ interface EvalOptions {
 
 export function evaluateSdkResponse(raw: any, opts: EvalOptions) {
   if (!raw || typeof raw !== 'object') return raw;
+  // An auth failure raised before the request was sent (e.g. the token fetch failed) is
+  // surfaced unchanged; its `status` belongs to the token endpoint, not the Hub response.
+  if (
+    raw.response === undefined &&
+    raw.error instanceof Error &&
+    raw.error.name === 'CamundaAuthError'
+  )
+    throw raw.error;
   // Support nested problem payload under raw.error without top-level status
   const status = raw.status || raw.response?.status || raw.error?.status;
   if (!status) {

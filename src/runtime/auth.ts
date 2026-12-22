@@ -26,7 +26,9 @@ export class CamundaAuthError extends Error {
   constructor(
     public code: CamundaAuthErrorCode,
     message: string,
-    public cause?: any
+    public cause?: any,
+    /** HTTP status of the token endpoint response, when the failure was an HTTP error. */
+    public status?: number
   ) {
     super(`${code}: ${message}`);
     this.name = 'CamundaAuthError';
@@ -238,7 +240,7 @@ class OAuthManager {
         });
         timeout.dispose();
         if (!res.ok) {
-          lastErr = new Error(`HTTP ${res.status}`);
+          lastErr = Object.assign(new Error(`HTTP ${res.status}`), { status: res.status });
           throw lastErr;
         }
         const json: any = await res.json();
@@ -329,7 +331,8 @@ class OAuthManager {
     throw new CamundaAuthError(
       CamundaAuthErrorCode.TOKEN_FETCH_FAILED,
       `Failed to fetch token after ${max} attempts: ${lastErr?.message || lastErr}`,
-      lastErr
+      lastErr,
+      typeof lastErr?.status === 'number' ? lastErr.status : undefined
     );
   }
 }
